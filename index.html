@@ -1,0 +1,3070 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="description" content="Love Arcade - A gamified Valentine's Week adventure">
+    <meta name="theme-color" content="#0a0a0a">
+    <title>👾 Love Arcade</title>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ===== CSS VARIABLES ===== */
+        :root {
+            --neon-blue: #3b82f6;
+            --neon-red: #ef4444;
+            --neon-white: #ffffff;
+            --dark-bg: #0a0a0a;
+            --dark-card: #1a1a1a;
+            --dark-border: #2a2a2a;
+        }
+
+        /* ===== GLOBAL RESET ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Press Start 2P', cursive;
+            background: var(--dark-bg);
+            color: var(--neon-white);
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            line-height: 1.6;
+        }
+
+        /* ===== CONTAINER ===== */
+        #app {
+            width: 100%;
+            max-width: 450px;
+            height: 100vh;
+            background: var(--dark-bg);
+            position: relative;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+
+        /* ===== SCREEN SYSTEM ===== */
+        .screen {
+            display: none;
+            padding: 20px;
+            min-height: 100vh;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        /* ===== HEADER ===== */
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            width: 100%;
+        }
+
+        .title {
+            font-size: 1.5rem;
+            color: var(--neon-blue);
+            text-shadow: 0 0 10px var(--neon-blue);
+            animation: blink 2s infinite;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 0.7rem;
+            color: var(--neon-white);
+            opacity: 0.7;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+
+        /* ===== BUTTONS ===== */
+        .btn {
+            background: var(--neon-red);
+            color: var(--neon-white);
+            border: 2px solid var(--neon-red);
+            padding: 15px 30px;
+            font-family: 'Press Start 2P', cursive;
+            font-size: 0.8rem;
+            cursor: pointer;
+            text-transform: uppercase;
+            margin: 10px;
+            transition: all 0.3s;
+            box-shadow: 0 0 15px var(--neon-red);
+        }
+
+        .btn:hover {
+            background: transparent;
+            transform: scale(1.05);
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        .btn-blue {
+            background: var(--neon-blue);
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 15px var(--neon-blue);
+        }
+
+        .btn-blue:hover {
+            background: transparent;
+        }
+
+        .btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        /* ===== INPUT FIELDS ===== */
+        .input-group {
+            margin: 20px 0;
+            width: 100%;
+            max-width: 300px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-size: 0.7rem;
+            color: var(--neon-blue);
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            font-family: 'Press Start 2P', cursive;
+            font-size: 0.8rem;
+            background: var(--dark-card);
+            border: 2px solid var(--neon-blue);
+            color: var(--neon-white);
+            outline: none;
+        }
+
+        .input-group input:focus {
+            box-shadow: 0 0 15px var(--neon-blue);
+        }
+
+        /* ===== CARD CONTAINER ===== */
+        .card {
+            background: var(--dark-card);
+            border: 2px solid var(--neon-blue);
+            padding: 30px;
+            margin: 20px 0;
+            text-align: center;
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.3);
+            max-width: 350px;
+            width: 100%;
+        }
+
+        .card p {
+            font-size: 0.65rem;
+            line-height: 1.8;
+            margin: 15px 0;
+        }
+
+        /* ===== GAME CANVAS ===== */
+        .game-container {
+            position: relative;
+            width: 100%;
+            max-width: 350px;
+            margin: 20px 0;
+        }
+
+        #gameCanvas {
+            border: 3px solid var(--neon-blue);
+            background: #000;
+            box-shadow: 0 0 30px var(--neon-blue);
+            width: 100%;
+            height: auto;
+            image-rendering: pixelated;
+        }
+
+        .game-ui {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+            font-size: 0.7rem;
+        }
+
+        .score {
+            color: var(--neon-blue);
+        }
+
+        .lives {
+            color: var(--neon-red);
+        }
+
+        /* ===== TOUCH CONTROLS ===== */
+        .controls {
+            display: none;
+            margin-top: 30px;
+            width: 100%;
+            max-width: 300px;
+        }
+
+        .controls.active {
+            display: block;
+        }
+
+        .dpad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .dpad-btn {
+            width: 60px;
+            height: 60px;
+            background: var(--dark-card);
+            border: 2px solid var(--neon-blue);
+            color: var(--neon-blue);
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            user-select: none;
+            touch-action: manipulation;
+        }
+
+        .dpad-btn:active {
+            background: var(--neon-blue);
+            color: var(--dark-bg);
+            box-shadow: 0 0 20px var(--neon-blue);
+        }
+
+        .dpad-btn.empty {
+            background: transparent;
+            border: none;
+        }
+
+        .action-btn {
+            width: 100%;
+            height: 60px;
+            background: var(--neon-red);
+            border: 2px solid var(--neon-red);
+            color: var(--neon-white);
+            font-family: 'Press Start 2P', cursive;
+            font-size: 0.8rem;
+            cursor: pointer;
+            box-shadow: 0 0 20px var(--neon-red);
+            touch-action: manipulation;
+        }
+
+        .action-btn:active {
+            background: transparent;
+        }
+
+        /* ===== LEVEL GRID ===== */
+        .level-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            width: 100%;
+            max-width: 350px;
+            margin: 20px 0;
+        }
+
+        .level-card {
+            background: var(--dark-card);
+            border: 2px solid var(--dark-border);
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .level-card.unlocked {
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.2);
+        }
+
+        .level-card.completed {
+            border-color: var(--neon-red);
+            box-shadow: 0 0 15px rgba(239, 68, 68, 0.2);
+        }
+
+        .level-card.locked {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .level-info {
+            text-align: left;
+        }
+
+        .level-number {
+            font-size: 0.7rem;
+            color: var(--neon-blue);
+            margin-bottom: 5px;
+        }
+
+        .level-name {
+            font-size: 0.6rem;
+            color: var(--neon-white);
+        }
+
+        .level-status {
+            font-size: 0.8rem;
+        }
+
+        /* ===== PRANK SCREEN ===== */
+        .prank-options {
+            display: flex;
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        /* ===== REWARD SCREEN ===== */
+        .reward-art {
+            width: 200px;
+            height: 200px;
+            margin: 20px 0;
+            border: 2px solid var(--neon-red);
+        }
+
+        .reward-message {
+            font-size: 0.65rem;
+            line-height: 1.8;
+            text-align: center;
+            max-width: 300px;
+            margin: 20px 0;
+            color: var(--neon-blue);
+        }
+
+        /* ===== ANIMATIONS ===== */
+        @keyframes glow {
+            0%, 100% {
+                box-shadow: 0 0 20px var(--neon-blue);
+            }
+            50% {
+                box-shadow: 0 0 40px var(--neon-blue);
+            }
+        }
+
+        .pulse {
+            animation: glow 2s infinite;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 450px) {
+            .title {
+                font-size: 1.2rem;
+            }
+            
+            .subtitle {
+                font-size: 0.6rem;
+            }
+
+            .btn {
+                font-size: 0.7rem;
+                padding: 12px 20px;
+            }
+
+            .card p {
+                font-size: 0.6rem;
+            }
+        }
+
+        /* ===== UTILITY CLASSES ===== */
+        .text-center {
+            text-align: center;
+        }
+
+        .mt-20 {
+            margin-top: 20px;
+        }
+
+        .mb-20 {
+            margin-bottom: 20px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <!-- SPLASH SCREEN -->
+        <div id="splashScreen" class="screen active">
+            <div class="header">
+                <h1 class="title">👾 LOVE ARCADE</h1>
+                <p class="subtitle">Press Start to Begin</p>
+            </div>
+            <button class="btn btn-blue pulse" onclick="navigateTo('registerScreen')">START</button>
+        </div>
+
+        <!-- REGISTRATION SCREEN -->
+        <div id="registerScreen" class="screen">
+            <div class="header">
+                <h1 class="title">PLAYER REGISTRATION</h1>
+            </div>
+            <div class="input-group">
+                <label for="playerName">ENTER YOUR NAME:</label>
+                <input type="text" id="playerName" placeholder="Player 2" maxlength="20">
+            </div>
+            <button class="btn" onclick="registerPlayer()">CONTINUE</button>
+        </div>
+
+        <!-- HOME DASHBOARD -->
+        <div id="homeScreen" class="screen">
+            <div class="header">
+                <h1 class="title">VALENTINE'S WEEK</h1>
+                <p class="subtitle" id="welcomeText">Welcome, Player 2!</p>
+            </div>
+            
+            <div class="level-grid">
+                <div class="level-card unlocked" onclick="startLevel(1)">
+                    <div class="level-info">
+                        <div class="level-number">LEVEL 1</div>
+                        <div class="level-name">Rose Day 🌹</div>
+                    </div>
+                    <div class="level-status">▶</div>
+                </div>
+
+                <div class="level-card locked" id="level2Card">
+                    <div class="level-info">
+                        <div class="level-number">LEVEL 2</div>
+                        <div class="level-name">Propose Day 💍</div>
+                    </div>
+                    <div class="level-status">🔒</div>
+                </div>
+
+                <div class="level-card locked" id="level3Card">
+                    <div class="level-info">
+                        <div class="level-number">LEVEL 3</div>
+                        <div class="level-name">Chocolate Day 🍫</div>
+                    </div>
+                    <div class="level-status">🔒</div>
+                </div>
+
+                <div class="level-card locked" id="level4Card">
+                    <div class="level-info">
+                        <div class="level-number">LEVEL 4</div>
+                        <div class="level-name">Teddy Day 🧸</div>
+                    </div>
+                    <div class="level-status">🔒</div>
+                </div>
+
+                <div class="level-card locked" id="level5Card">
+                    <div class="level-info">
+                        <div class="level-number">LEVEL 5</div>
+                        <div class="level-name">Promise Day 🤝</div>
+                    </div>
+                    <div class="level-status">🔒</div>
+                </div>
+
+                <div class="level-card locked" id="level6Card">
+                    <div class="level-info">
+                        <div class="level-number">LEVEL 6</div>
+                        <div class="level-name">Hug Day 🤗</div>
+                    </div>
+                    <div class="level-status">🔒</div>
+                </div>
+
+                <div class="level-card locked" id="level7Card">
+                    <div class="level-info">
+                        <div class="level-number">LEVEL 7</div>
+                        <div class="level-name">Kiss Day 💋</div>
+                    </div>
+                    <div class="level-status">🔒</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PRANK SCREEN -->
+        <div id="prankScreen" class="screen">
+            <div class="card">
+                <h2 style="color: var(--neon-red); margin-bottom: 20px;">⚠️ IMPORTANT</h2>
+                <p>क्या तुम तैयार हो इस challenge के लिए?</p>
+                <p>अगर हार गई तो कोई reward नहीं मिलेगा!</p>
+                <p style="margin-top: 20px; color: var(--neon-blue);">Continue करना है?</p>
+                
+                <div class="prank-options">
+                    <button class="btn" onclick="navigateTo('level1Game')">हाँ</button>
+                    <button class="btn btn-blue" onclick="navigateTo('level1Game')">नहीं</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- LEVEL 1: SNAKE GAME -->
+        <div id="level1Game" class="screen">
+            <div class="header">
+                <h2 class="title" style="font-size: 1rem;">LEVEL 1: ROSE DAY</h2>
+                <p class="subtitle">Collect 10 Roses</p>
+            </div>
+
+            <div style="background: var(--dark-card); border: 1px solid var(--neon-blue); padding: 10px; margin: 10px 20px; font-size: 0.55rem; text-align: center;">
+                🎮 Use arrow keys or D-Pad. Eat roses, don't hit walls or yourself!
+            </div>
+
+            <div class="game-container">
+                <canvas id="gameCanvas" width="320" height="320"></canvas>
+                <div class="game-ui">
+                    <div class="score">SCORE: <span id="gameScore">0</span></div>
+                    <div class="lives">ROSES: <span id="rosesCollected">0</span>/10</div>
+                </div>
+            </div>
+
+            <div class="controls active">
+                <div class="dpad">
+                    <div class="dpad-btn empty"></div>
+                    <div class="dpad-btn" ontouchstart="handleTouch('UP')" ontouchend="releaseTouch()">▲</div>
+                    <div class="dpad-btn empty"></div>
+                    <div class="dpad-btn" ontouchstart="handleTouch('LEFT')" ontouchend="releaseTouch()">◄</div>
+                    <div class="dpad-btn empty"></div>
+                    <div class="dpad-btn" ontouchstart="handleTouch('RIGHT')" ontouchend="releaseTouch()">►</div>
+                    <div class="dpad-btn empty"></div>
+                    <div class="dpad-btn" ontouchstart="handleTouch('DOWN')" ontouchend="releaseTouch()">▼</div>
+                    <div class="dpad-btn empty"></div>
+                </div>
+            </div>
+
+            <button class="btn btn-blue" onclick="navigateTo('homeScreen')">QUIT</button>
+        </div>
+
+        <!-- LEVEL 1 REWARD -->
+        <div id="level1Reward" class="screen">
+            <div class="header">
+                <h2 class="title" style="color: var(--neon-red);">LEVEL COMPLETE!</h2>
+            </div>
+
+            <canvas id="rewardCanvas" class="reward-art" width="200" height="200"></canvas>
+
+            <div class="reward-message">
+                <p>🌹 FOR MY PLAYER 2 🌹</p>
+                <p style="margin-top: 15px;">Just like you collected these roses, you've collected all the special moments in my heart.</p>
+                <p style="margin-top: 15px;">Every pixel here represents a memory we've built together.</p>
+            </div>
+
+            <button class="btn" onclick="completeLevel1()">NEXT LEVEL</button>
+        </div>
+
+        <!-- LEVEL 2: SPACE INVADERS -->
+        <div id="level2Game" class="screen">
+            <div class="header">
+                <h2 class="title" style="font-size: 1rem;">LEVEL 2: PROPOSE DAY</h2>
+                <p class="subtitle">Destroy Enemies & Catch Heart</p>
+            </div>
+
+            <div style="background: var(--dark-card); border: 1px solid var(--neon-blue); padding: 10px; margin: 10px 20px; font-size: 0.55rem; text-align: center;">
+                🎮 Left/Right to move, Spacebar/Red button to shoot. Destroy all enemies, then catch the falling heart!
+            </div>
+
+            <div class="game-container">
+                <canvas id="gameCanvas2" width="320" height="400"></canvas>
+                <div class="game-ui">
+                    <div class="score">SCORE: <span id="gameScore2">0</span></div>
+                    <div class="lives">LIVES: <span id="lives2">3</span></div>
+                </div>
+            </div>
+
+            <div class="controls active">
+                <div class="dpad">
+                    <div class="dpad-btn empty"></div>
+                    <div class="dpad-btn empty"></div>
+                    <div class="dpad-btn empty"></div>
+                    <div class="dpad-btn" ontouchstart="handleTouch2('LEFT')" ontouchend="releaseTouch()">◄</div>
+                    <div class="dpad-btn" ontouchstart="handleTouch2('SHOOT')" ontouchend="releaseTouch()">🔴</div>
+                    <div class="dpad-btn" ontouchstart="handleTouch2('RIGHT')" ontouchend="releaseTouch()">►</div>
+                    <div class="dpad-btn empty"></div>
+                    <div class="dpad-btn empty"></div>
+                    <div class="dpad-btn empty"></div>
+                </div>
+            </div>
+
+            <button class="btn btn-blue" onclick="navigateTo('homeScreen')">QUIT</button>
+        </div>
+
+        <!-- LEVEL 2 REWARD -->
+        <div id="level2Reward" class="screen">
+            <div class="header">
+                <h2 class="title" style="color: var(--neon-red);">LEVEL COMPLETE!</h2>
+            </div>
+
+            <canvas id="rewardCanvas2" class="reward-art" width="200" height="200"></canvas>
+
+            <div class="reward-message">
+                <p>💍 WILL YOU BE MY PLAYER 2? 💍</p>
+                <p style="margin-top: 15px;">You fought through every challenge, just like we fight through life together.</p>
+                <p style="margin-top: 15px;">You caught my heart, and I want to catch yours forever.</p>
+            </div>
+
+            <button class="btn" onclick="completeLevel2()">NEXT LEVEL</button>
+        </div>
+
+        <!-- LEVEL 3: PAC-MAN (CHOCOLATE DAY) -->
+        <div id="level3Game" class="screen">
+            <div class="header">
+                <h2 class="title" style="font-size: 1rem;">LEVEL 3: CHOCOLATE DAY</h2>
+                <p class="subtitle">Collect All Chocolates</p>
+            </div>
+
+            <div style="background: var(--dark-card); border: 1px solid var(--neon-blue); padding: 10px; margin: 10px 20px; font-size: 0.55rem; text-align: center;">
+                🎮 Arrow keys or D-Pad. Collect 20 chocolates, avoid the ghosts!
+            </div>
+
+            <div class="game-container">
+                <canvas id="gameCanvas3" width="320" height="320"></canvas>
+                <div class="game-ui">
+                    <div class="score">SCORE: <span id="gameScore3">0</span></div>
+                    <div class="lives">CHOCOLATES: <span id="chocolatesCollected">0</span>/20</div>
+                </div>
+            </div>
+
+            <div class="controls active">
+                <div class="dpad">
+                    <div class="dpad-btn empty"></div>
+                    <div class="dpad-btn" ontouchstart="handleTouch3('UP')" ontouchend="releaseTouch()">▲</div>
+                    <div class="dpad-btn empty"></div>
+                    <div class="dpad-btn" ontouchstart="handleTouch3('LEFT')" ontouchend="releaseTouch()">◄</div>
+                    <div class="dpad-btn empty"></div>
+                    <div class="dpad-btn" ontouchstart="handleTouch3('RIGHT')" ontouchend="releaseTouch()">►</div>
+                    <div class="dpad-btn empty"></div>
+                    <div class="dpad-btn" ontouchstart="handleTouch3('DOWN')" ontouchend="releaseTouch()">▼</div>
+                    <div class="dpad-btn empty"></div>
+                </div>
+            </div>
+
+            <button class="btn btn-blue" onclick="navigateTo('homeScreen')">QUIT</button>
+        </div>
+
+        <!-- LEVEL 3 REWARD -->
+        <div id="level3Reward" class="screen">
+            <div class="header">
+                <h2 class="title" style="color: var(--neon-red);">LEVEL COMPLETE!</h2>
+            </div>
+
+            <canvas id="rewardCanvas3" class="reward-art" width="200" height="200"></canvas>
+
+            <div class="reward-message">
+                <p>🍫 SWEET LIKE CHOCOLATE 🍫</p>
+                <p style="margin-top: 15px;">Life with you is sweeter than any chocolate in this maze.</p>
+                <p style="margin-top: 15px;">You make every moment delicious and worth savoring.</p>
+            </div>
+
+            <button class="btn" onclick="completeLevel3()">NEXT LEVEL</button>
+        </div>
+
+        <!-- LEVEL 4: DONKEY KONG (TEDDY DAY) -->
+        <div id="level4Game" class="screen">
+            <div class="header">
+                <h2 class="title" style="font-size: 1rem;">LEVEL 4: TEDDY DAY</h2>
+                <p class="subtitle">Rescue the Teddy!</p>
+            </div>
+
+            <div style="background: var(--dark-card); border: 1px solid var(--neon-blue); padding: 10px; margin: 10px 20px; font-size: 0.55rem; text-align: center;">
+                🎮 Left/Right to walk. Walk to YELLOW LADDERS, then press UP to climb. Dodge barrels, reach the top!
+            </div>
+
+            <div class="game-container">
+                <canvas id="gameCanvas4" width="320" height="400"></canvas>
+                <div class="game-ui">
+                    <div class="score">SCORE: <span id="gameScore4">0</span></div>
+                    <div class="lives">LIVES: <span id="lives4">3</span></div>
+                </div>
+            </div>
+
+            <div class="controls active">
+                <div class="dpad">
+                    <div class="dpad-btn empty"></div>
+                    <div class="dpad-btn" ontouchstart="handleTouch4('UP')" ontouchend="releaseTouch()">▲</div>
+                    <div class="dpad-btn empty"></div>
+                    <div class="dpad-btn" ontouchstart="handleTouch4('LEFT')" ontouchend="releaseTouch()">◄</div>
+                    <div class="dpad-btn" ontouchstart="handleTouch4('DOWN')" ontouchend="releaseTouch()">▼</div>
+                    <div class="dpad-btn" ontouchstart="handleTouch4('RIGHT')" ontouchend="releaseTouch()">►</div>
+                    <div class="dpad-btn empty"></div>
+                    <div class="dpad-btn empty"></div>
+                    <div class="dpad-btn empty"></div>
+                </div>
+            </div>
+
+            <button class="btn btn-blue" onclick="navigateTo('homeScreen')">QUIT</button>
+        </div>
+
+        <!-- LEVEL 4 REWARD -->
+        <div id="level4Reward" class="screen">
+            <div class="header">
+                <h2 class="title" style="color: var(--neon-red);">LEVEL COMPLETE!</h2>
+            </div>
+
+            <canvas id="rewardCanvas4" class="reward-art" width="200" height="200"></canvas>
+
+            <div class="reward-message">
+                <p>🧸 YOU'RE MY TEDDY 🧸</p>
+                <p style="margin-top: 15px;">You climbed every obstacle to reach me, just like I'd climb any mountain for you.</p>
+                <p style="margin-top: 15px;">You're my comfort, my warmth, my forever cuddle buddy.</p>
+            </div>
+
+            <button class="btn" onclick="completeLevel4()">NEXT LEVEL</button>
+        </div>
+
+        <!-- LEVEL 5: SIMON SAYS (PROMISE DAY) -->
+        <div id="level5Game" class="screen">
+            <div class="header">
+                <h2 class="title" style="font-size: 1rem;">LEVEL 5: PROMISE DAY</h2>
+                <p class="subtitle">Remember the Sequence</p>
+            </div>
+
+            <div style="background: var(--dark-card); border: 1px solid var(--neon-blue); padding: 10px; margin: 10px 20px; font-size: 0.55rem; text-align: center;">
+                🎮 Watch the colors light up, then TAP/CLICK them in the same order. Complete 3 rounds to win!
+            </div>
+
+            <div class="game-container">
+                <canvas id="gameCanvas5" width="320" height="320"></canvas>
+                <div class="game-ui">
+                    <div class="score">ROUND: <span id="round5">1</span></div>
+                    <div class="lives">TARGET: <span id="target5">5</span></div>
+                </div>
+            </div>
+
+            <div class="controls active">
+                <div style="text-align: center; margin: 20px 0; font-size: 0.6rem; color: var(--neon-blue);">
+                    <span id="statusText5">Watch the pattern...</span>
+                </div>
+            </div>
+
+            <button class="btn btn-blue" onclick="navigateTo('homeScreen')">QUIT</button>
+        </div>
+
+        <!-- LEVEL 5 REWARD -->
+        <div id="level5Reward" class="screen">
+            <div class="header">
+                <h2 class="title" style="color: var(--neon-red);">LEVEL COMPLETE!</h2>
+            </div>
+
+            <canvas id="rewardCanvas5" class="reward-art" width="200" height="200"></canvas>
+
+            <div class="reward-message">
+                <p>🤝 I PROMISE 🤝</p>
+                <p style="margin-top: 15px;">You remembered every sequence, just like I'll remember every promise I make to you.</p>
+                <p style="margin-top: 15px;">My commitment to you is unbreakable, pattern after pattern, forever.</p>
+            </div>
+
+            <button class="btn" onclick="completeLevel5()">NEXT LEVEL</button>
+        </div>
+
+        <!-- LEVEL 6: FLAPPY BIRD (HUG DAY) -->
+        <div id="level6Game" class="screen">
+            <div class="header">
+                <h2 class="title" style="font-size: 1rem;">LEVEL 6: HUG DAY</h2>
+                <p class="subtitle">Fly Through 5 Gaps</p>
+            </div>
+
+            <div style="background: var(--dark-card); border: 1px solid var(--neon-blue); padding: 10px; margin: 10px 20px; font-size: 0.55rem; text-align: center;">
+                🎮 TAP anywhere or press SPACEBAR to flap. Fly through 5 gaps without hitting pipes!
+            </div>
+
+            <div class="game-container">
+                <canvas id="gameCanvas6" width="320" height="400"></canvas>
+                <div class="game-ui">
+                    <div class="score">SCORE: <span id="gameScore6">0</span></div>
+                    <div class="lives">GAPS: <span id="gapsPassed6">0</span>/5</div>
+                </div>
+            </div>
+
+            <div class="controls active">
+                <button class="action-btn" ontouchstart="flap6()" onmousedown="flap6()">TAP TO FLAP</button>
+            </div>
+
+            <button class="btn btn-blue" onclick="navigateTo('homeScreen')">QUIT</button>
+        </div>
+
+        <!-- LEVEL 6 REWARD -->
+        <div id="level6Reward" class="screen">
+            <div class="header">
+                <h2 class="title" style="color: var(--neon-red);">LEVEL COMPLETE!</h2>
+            </div>
+
+            <canvas id="rewardCanvas6" class="reward-art" width="200" height="200"></canvas>
+
+            <div class="reward-message">
+                <p>🤗 VIRTUAL HUG 🤗</p>
+                <p style="margin-top: 15px;">You navigated every obstacle to stay close to me, just like I'll always be here for you.</p>
+                <p style="margin-top: 15px;">This hug crosses through screens and reaches your heart.</p>
+            </div>
+
+            <button class="btn" onclick="completeLevel6()">NEXT LEVEL</button>
+        </div>
+
+        <!-- LEVEL 7: PLACEHOLDER -->
+        <div id="level7Game" class="screen">
+            <div class="header">
+                <h2 class="title" style="font-size: 1rem;">LEVEL 7: KISS DAY</h2>
+                <p class="subtitle">Coming Soon...</p>
+            </div>
+            <button class="btn btn-blue" onclick="navigateTo('homeScreen')">BACK</button>
+        </div>
+    </div>
+
+    <script>
+        // ===== GLOBAL STATE =====
+        const STORAGE_KEY = 'love_arcade_save_v1';
+        let gameState = {
+            playerName: 'Player 2',
+            currentLevel: 1,
+            completedLevels: [false, false, false, false, false, false, false],
+            levelScores: {}
+        };
+
+        // ===== SNAKE GAME VARIABLES =====
+        let canvas, ctx;
+        let snake = [];
+        let direction = { x: 1, y: 0 };
+        let nextDirection = { x: 1, y: 0 };
+        let rose = { x: 0, y: 0 };
+        let score = 0;
+        let rosesCollected = 0;
+        let gameLoop;
+        let isGameRunning = false;
+        const GRID_SIZE = 16;
+        const CELL_SIZE = 20;
+
+        // ===== SPACE INVADERS VARIABLES =====
+        let canvas2, ctx2;
+        let player2 = { x: 140, y: 350, width: 40, height: 20, speed: 5 };
+        let bullets2 = [];
+        let enemies2 = [];
+        let heart2 = null;
+        let score2 = 0;
+        let lives2 = 3;
+        let gameLoop2;
+        let isGame2Running = false;
+        let enemyDirection2 = 1;
+        let enemyMoveDown2 = false;
+        let wave2 = 1;
+
+        // ===== PAC-MAN VARIABLES =====
+        let canvas3, ctx3;
+        let player3 = { x: 1, y: 1, direction: { x: 0, y: 0 }, nextDirection: { x: 0, y: 0 } };
+        let ghosts3 = [];
+        let chocolates3 = [];
+        let score3 = 0;
+        let chocolatesCollected3 = 0;
+        let gameLoop3;
+        let isGame3Running = false;
+        const CELL_SIZE3 = 20;
+        const GRID_SIZE3 = 16;
+        let maze3 = [];
+
+        // ===== DONKEY KONG VARIABLES =====
+        let canvas4, ctx4;
+        let player4 = { x: 20, y: 360, width: 16, height: 20, vx: 0, vy: 0, onGround: false, onLadder: false };
+        let barrels4 = [];
+        let platforms4 = [];
+        let ladders4 = [];
+        let teddy4 = { x: 150, y: 30, width: 20, height: 20 };
+        let score4 = 0;
+        let lives4 = 3;
+        let gameLoop4;
+        let isGame4Running = false;
+        let barrelSpawnTimer4 = 0;
+        const GRAVITY4 = 0.5;
+        const JUMP_POWER4 = -8;
+        const MOVE_SPEED4 = 2;
+        const CLIMB_SPEED4 = 2;
+
+        // ===== SIMON SAYS VARIABLES =====
+        let canvas5, ctx5;
+        let sequence5 = [];
+        let playerSequence5 = [];
+        let round5 = 1;
+        let isPlaying5 = false;
+        let canClick5 = false;
+        let colors5 = [
+            { name: 'RED', color: '#ef4444', light: '#f87171' },
+            { name: 'BLUE', color: '#3b82f6', light: '#60a5fa' },
+            { name: 'GREEN', color: '#22c55e', light: '#4ade80' },
+            { name: 'YELLOW', color: '#eab308', light: '#facc15' }
+        ];
+        let buttons5 = [];
+        let isGame5Running = false;
+        const TARGET_ROUNDS5 = 3; // Reduced from 5 to 3 for easier gameplay
+
+        // ===== FLAPPY BIRD VARIABLES =====
+        let canvas6, ctx6;
+        let bird6 = { x: 80, y: 200, width: 20, height: 20, vy: 0, gravity: 0.5, flapPower: -8 };
+        let pipes6 = [];
+        let score6 = 0;
+        let gapsPassed6 = 0;
+        let gameLoop6;
+        let isGame6Running = false;
+        let pipeSpawnTimer6 = 0;
+        const PIPE_WIDTH6 = 30; // Reduced from 40 to 30 - narrower pipes
+        const PIPE_GAP6 = 140; // Increased from 120 to 140 - bigger gap
+        const PIPE_SPEED6 = 2;
+
+        // ===== INITIALIZATION =====
+        window.onload = function() {
+            loadProgress();
+            setupCanvas();
+            setupCanvas2();
+            setupCanvas3();
+            setupCanvas4();
+            setupCanvas5();
+            setupCanvas6();
+            setupKeyboardControls();
+        };
+
+        // ===== STORAGE MANAGER =====
+        function saveProgress() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(gameState));
+            } catch (e) {
+                console.error('Failed to save progress:', e);
+            }
+        }
+
+        function loadProgress() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    gameState = JSON.parse(saved);
+                    // Update dashboard immediately after loading
+                    if (document.getElementById('welcomeText')) {
+                        updateDashboard();
+                    }
+                }
+            } catch (e) {
+                console.error('Failed to load progress:', e);
+            }
+        }
+
+        function updateDashboard() {
+            document.getElementById('welcomeText').textContent = `Welcome, ${gameState.playerName}!`;
+            
+            // Level 2
+            if (gameState.completedLevels[0]) {
+                const level2 = document.getElementById('level2Card');
+                level2.classList.remove('locked');
+                level2.classList.add('unlocked');
+                level2.querySelector('.level-status').textContent = '▶';
+                level2.onclick = () => startLevel(2);
+            }
+
+            // Level 3
+            if (gameState.completedLevels[1]) {
+                const level3 = document.getElementById('level3Card');
+                level3.classList.remove('locked');
+                level3.classList.add('unlocked');
+                level3.querySelector('.level-status').textContent = '▶';
+                level3.onclick = () => startLevel(3);
+            }
+
+            // Level 4
+            if (gameState.completedLevels[2]) {
+                const level4 = document.getElementById('level4Card');
+                level4.classList.remove('locked');
+                level4.classList.add('unlocked');
+                level4.querySelector('.level-status').textContent = '▶';
+                level4.onclick = () => startLevel(4);
+            }
+
+            // Level 5
+            if (gameState.completedLevels[3]) {
+                const level5 = document.getElementById('level5Card');
+                level5.classList.remove('locked');
+                level5.classList.add('unlocked');
+                level5.querySelector('.level-status').textContent = '▶';
+                level5.onclick = () => startLevel(5);
+            }
+
+            // Level 6
+            if (gameState.completedLevels[4]) {
+                const level6 = document.getElementById('level6Card');
+                level6.classList.remove('locked');
+                level6.classList.add('unlocked');
+                level6.querySelector('.level-status').textContent = '▶';
+                level6.onclick = () => startLevel(6);
+            }
+
+            // Level 7
+            if (gameState.completedLevels[5]) {
+                const level7 = document.getElementById('level7Card');
+                level7.classList.remove('locked');
+                level7.classList.add('unlocked');
+                level7.querySelector('.level-status').textContent = '▶';
+                level7.onclick = () => startLevel(7);
+            }
+        }
+
+        // ===== NAVIGATION MANAGER =====
+        function navigateTo(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+            
+            if (screenId === 'level1Game') {
+                initSnakeGame();
+            } else if (screenId === 'level2Game') {
+                initSpaceInvaders();
+            } else if (screenId === 'level3Game') {
+                initPacMan();
+            } else if (screenId === 'level4Game') {
+                initDonkeyKong();
+            } else if (screenId === 'level5Game') {
+                initSimonSays();
+            } else if (screenId === 'level6Game') {
+                initFlappyBird();
+            } else if (screenId === 'homeScreen') {
+                stopGame();
+                stopGame2();
+                stopGame3();
+                stopGame4();
+                stopGame5();
+                stopGame6();
+                updateDashboard(); // Refresh dashboard when returning home
+            }
+        }
+
+        function registerPlayer() {
+            const nameInput = document.getElementById('playerName').value.trim();
+            gameState.playerName = nameInput || 'Player 2';
+            saveProgress();
+            updateDashboard();
+            navigateTo('homeScreen');
+        }
+
+        function startLevel(levelNum) {
+            if (levelNum === 1) {
+                navigateTo('prankScreen');
+            } else if (levelNum === 2) {
+                navigateTo('level2Game');
+            } else if (levelNum === 3) {
+                navigateTo('level3Game');
+            } else if (levelNum === 4) {
+                navigateTo('level4Game');
+            } else if (levelNum === 5) {
+                navigateTo('level5Game');
+            } else if (levelNum === 6) {
+                navigateTo('level6Game');
+            } else if (levelNum === 7) {
+                navigateTo('level7Game');
+            }
+        }
+
+        function completeLevel1() {
+            gameState.completedLevels[0] = true;
+            gameState.currentLevel = Math.max(gameState.currentLevel, 2);
+            saveProgress();
+            updateDashboard();
+            navigateTo('homeScreen');
+        }
+
+        function completeLevel2() {
+            gameState.completedLevels[1] = true;
+            gameState.currentLevel = Math.max(gameState.currentLevel, 3);
+            saveProgress();
+            updateDashboard();
+            navigateTo('homeScreen');
+        }
+
+        function completeLevel3() {
+            gameState.completedLevels[2] = true;
+            gameState.currentLevel = Math.max(gameState.currentLevel, 4);
+            saveProgress();
+            updateDashboard();
+            navigateTo('homeScreen');
+        }
+
+        function completeLevel4() {
+            gameState.completedLevels[3] = true;
+            gameState.currentLevel = Math.max(gameState.currentLevel, 5);
+            saveProgress();
+            updateDashboard();
+            navigateTo('homeScreen');
+        }
+
+        function completeLevel5() {
+            gameState.completedLevels[4] = true;
+            gameState.currentLevel = Math.max(gameState.currentLevel, 6);
+            saveProgress();
+            updateDashboard();
+            navigateTo('homeScreen');
+        }
+
+        function completeLevel6() {
+            gameState.completedLevels[5] = true;
+            gameState.currentLevel = Math.max(gameState.currentLevel, 7);
+            saveProgress();
+            updateDashboard();
+            navigateTo('homeScreen');
+        }
+
+        // ===== CANVAS SETUP =====
+        function setupCanvas() {
+            canvas = document.getElementById('gameCanvas');
+            ctx = canvas.getContext('2d');
+        }
+
+        // ===== SNAKE GAME ENGINE =====
+        function initSnakeGame() {
+            // Reset game state
+            snake = [
+                { x: 8, y: 8 },
+                { x: 7, y: 8 },
+                { x: 6, y: 8 }
+            ];
+            direction = { x: 1, y: 0 };
+            nextDirection = { x: 1, y: 0 };
+            score = 0;
+            rosesCollected = 0;
+            isGameRunning = true;
+
+            // Update UI
+            document.getElementById('gameScore').textContent = score;
+            document.getElementById('rosesCollected').textContent = rosesCollected;
+
+            // Place first rose
+            placeRose();
+
+            // Start game loop
+            if (gameLoop) clearInterval(gameLoop);
+            gameLoop = setInterval(updateSnakeGame, 150);
+        }
+
+        function updateSnakeGame() {
+            if (!isGameRunning) return;
+
+            // Update direction
+            direction = { ...nextDirection };
+
+            // Calculate new head position
+            const head = { ...snake[0] };
+            head.x += direction.x;
+            head.y += direction.y;
+
+            // Check wall collision
+            if (head.x < 0 || head.x >= GRID_SIZE || head.y < 0 || head.y >= GRID_SIZE) {
+                gameOver();
+                return;
+            }
+
+            // Check self collision
+            for (let segment of snake) {
+                if (head.x === segment.x && head.y === segment.y) {
+                    gameOver();
+                    return;
+                }
+            }
+
+            // Check rose collision
+            let ateRose = false;
+            if (head.x === rose.x && head.y === rose.y) {
+                ateRose = true;
+                rosesCollected++;
+                score += 10;
+                document.getElementById('gameScore').textContent = score;
+                document.getElementById('rosesCollected').textContent = rosesCollected;
+
+                // Check win condition
+                if (rosesCollected >= 10) {
+                    winGame();
+                    return;
+                }
+
+                placeRose();
+            }
+
+            // Move snake
+            snake.unshift(head);
+            if (!ateRose) {
+                snake.pop();
+            }
+
+            // Render
+            drawSnakeGame();
+        }
+
+        function drawSnakeGame() {
+            // Clear canvas
+            ctx.fillStyle = '#000';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Draw grid (subtle)
+            ctx.strokeStyle = '#111';
+            for (let i = 0; i <= GRID_SIZE; i++) {
+                ctx.beginPath();
+                ctx.moveTo(i * CELL_SIZE, 0);
+                ctx.lineTo(i * CELL_SIZE, canvas.height);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(0, i * CELL_SIZE);
+                ctx.lineTo(canvas.width, i * CELL_SIZE);
+                ctx.stroke();
+            }
+
+            // Draw snake
+            snake.forEach((segment, index) => {
+                ctx.fillStyle = index === 0 ? '#3b82f6' : '#60a5fa';
+                ctx.fillRect(
+                    segment.x * CELL_SIZE + 2,
+                    segment.y * CELL_SIZE + 2,
+                    CELL_SIZE - 4,
+                    CELL_SIZE - 4
+                );
+            });
+
+            // Draw rose (pixel art style)
+            drawRose(rose.x * CELL_SIZE, rose.y * CELL_SIZE);
+        }
+
+        function drawRose(x, y) {
+            const cellPadding = 4;
+            const innerSize = CELL_SIZE - (cellPadding * 2);
+            
+            // Stem
+            ctx.fillStyle = '#22c55e';
+            ctx.fillRect(x + CELL_SIZE/2 - 2, y + cellPadding + innerSize/2, 4, innerSize/2);
+            
+            // Petals
+            ctx.fillStyle = '#ef4444';
+            ctx.fillRect(x + cellPadding, y + cellPadding, innerSize, innerSize/2);
+            
+            // Center
+            ctx.fillStyle = '#fbbf24';
+            ctx.fillRect(x + CELL_SIZE/2 - 2, y + cellPadding + 3, 4, 4);
+        }
+
+        function placeRose() {
+            let validPosition = false;
+            while (!validPosition) {
+                rose.x = Math.floor(Math.random() * GRID_SIZE);
+                rose.y = Math.floor(Math.random() * GRID_SIZE);
+                
+                // Check if rose is not on snake
+                validPosition = true;
+                for (let segment of snake) {
+                    if (rose.x === segment.x && rose.y === segment.y) {
+                        validPosition = false;
+                        break;
+                    }
+                }
+            }
+        }
+
+        function gameOver() {
+            isGameRunning = false;
+            clearInterval(gameLoop);
+            
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.8)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            ctx.fillStyle = '#ef4444';
+            ctx.font = '20px "Press Start 2P"';
+            ctx.textAlign = 'center';
+            ctx.fillText('GAME OVER', canvas.width / 2, canvas.height / 2);
+            
+            setTimeout(() => {
+                initSnakeGame();
+            }, 2000);
+        }
+
+        function winGame() {
+            isGameRunning = false;
+            clearInterval(gameLoop);
+            
+            // Draw reward
+            drawRewardArt();
+            
+            // Navigate to reward screen
+            setTimeout(() => {
+                navigateTo('level1Reward');
+            }, 1000);
+        }
+
+        function drawRewardArt() {
+            const rewardCanvas = document.getElementById('rewardCanvas');
+            const rewardCtx = rewardCanvas.getContext('2d');
+            
+            // Clear
+            rewardCtx.fillStyle = '#000';
+            rewardCtx.fillRect(0, 0, rewardCanvas.width, rewardCanvas.height);
+            
+            // Draw pixel art bouquet
+            const centerX = rewardCanvas.width / 2;
+            const centerY = rewardCanvas.height / 2;
+            
+            // Stems
+            rewardCtx.fillStyle = '#22c55e';
+            for (let i = 0; i < 7; i++) {
+                const offsetX = (i - 3) * 15;
+                rewardCtx.fillRect(centerX + offsetX - 2, centerY, 4, 60);
+            }
+            
+            // Roses (multiple)
+            const rosePositions = [
+                { x: -45, y: -20 }, { x: -30, y: -30 }, { x: -15, y: -25 },
+                { x: 0, y: -35 }, { x: 15, y: -25 }, { x: 30, y: -30 }, { x: 45, y: -20 }
+            ];
+            
+            rosePositions.forEach(pos => {
+                // Petals
+                rewardCtx.fillStyle = '#ef4444';
+                rewardCtx.fillRect(centerX + pos.x - 6, centerY + pos.y - 6, 12, 12);
+                
+                // Center
+                rewardCtx.fillStyle = '#fbbf24';
+                rewardCtx.fillRect(centerX + pos.x - 2, centerY + pos.y - 2, 4, 4);
+            });
+            
+            // Bow
+            rewardCtx.fillStyle = '#ec4899';
+            rewardCtx.fillRect(centerX - 20, centerY + 50, 40, 8);
+            rewardCtx.fillRect(centerX - 30, centerY + 45, 15, 18);
+            rewardCtx.fillRect(centerX + 15, centerY + 45, 15, 18);
+        }
+
+        function stopGame() {
+            isGameRunning = false;
+            if (gameLoop) clearInterval(gameLoop);
+        }
+
+        // ===== SPACE INVADERS GAME ENGINE =====
+        function setupCanvas2() {
+            canvas2 = document.getElementById('gameCanvas2');
+            ctx2 = canvas2.getContext('2d');
+        }
+
+        function initSpaceInvaders() {
+            // Reset game state
+            player2 = { x: 140, y: 350, width: 40, height: 20, speed: 5 };
+            bullets2 = [];
+            enemies2 = [];
+            heart2 = null;
+            score2 = 0;
+            lives2 = 3;
+            wave2 = 1;
+            enemyDirection2 = 1;
+            enemyMoveDown2 = false;
+            isGame2Running = true;
+
+            // Update UI
+            document.getElementById('gameScore2').textContent = score2;
+            document.getElementById('lives2').textContent = lives2;
+
+            // Create enemies
+            createEnemies2();
+
+            // Start game loop
+            if (gameLoop2) clearInterval(gameLoop2);
+            gameLoop2 = setInterval(updateSpaceInvaders, 50);
+        }
+
+        function createEnemies2() {
+            enemies2 = [];
+            const rows = 3;
+            const cols = 6;
+            const enemyWidth = 30;
+            const enemyHeight = 20;
+            const spacing = 10;
+            const startX = 30;
+            const startY = 50;
+
+            for (let row = 0; row < rows; row++) {
+                for (let col = 0; col < cols; col++) {
+                    enemies2.push({
+                        x: startX + col * (enemyWidth + spacing),
+                        y: startY + row * (enemyHeight + spacing),
+                        width: enemyWidth,
+                        height: enemyHeight,
+                        alive: true
+                    });
+                }
+            }
+        }
+
+        function updateSpaceInvaders() {
+            if (!isGame2Running) return;
+
+            // Move bullets
+            bullets2.forEach((bullet, index) => {
+                bullet.y -= 8;
+                if (bullet.y < 0) {
+                    bullets2.splice(index, 1);
+                }
+            });
+
+            // Move enemies
+            let hitEdge = false;
+            enemies2.forEach(enemy => {
+                if (!enemy.alive) return;
+                
+                enemy.x += enemyDirection2 * 2;
+                
+                if (enemy.x <= 0 || enemy.x + enemy.width >= canvas2.width) {
+                    hitEdge = true;
+                }
+            });
+
+            if (hitEdge) {
+                enemyDirection2 *= -1;
+                enemies2.forEach(enemy => {
+                    enemy.y += 15;
+                });
+            }
+
+            // Check bullet-enemy collisions
+            bullets2.forEach((bullet, bIndex) => {
+                enemies2.forEach((enemy, eIndex) => {
+                    if (!enemy.alive) return;
+                    
+                    if (checkCollision2(bullet, enemy)) {
+                        enemy.alive = false;
+                        bullets2.splice(bIndex, 1);
+                        score2 += 10;
+                        document.getElementById('gameScore2').textContent = score2;
+                    }
+                });
+            });
+
+            // Check if all enemies dead
+            const aliveEnemies = enemies2.filter(e => e.alive);
+            if (aliveEnemies.length === 0) {
+                // Spawn heart
+                if (!heart2) {
+                    spawnHeart2();
+                }
+            }
+
+            // Move heart
+            if (heart2) {
+                heart2.y += 3;
+                
+                // Check if player caught heart
+                if (checkCollision2(player2, heart2)) {
+                    winGame2();
+                    return;
+                }
+                
+                // Check if heart fell off screen
+                if (heart2.y > canvas2.height) {
+                    gameOver2();
+                    return;
+                }
+            }
+
+            // Check if enemies reached player
+            enemies2.forEach(enemy => {
+                if (!enemy.alive) return;
+                if (enemy.y + enemy.height >= player2.y) {
+                    gameOver2();
+                }
+            });
+
+            // Render
+            drawSpaceInvaders();
+        }
+
+        function drawSpaceInvaders() {
+            // Clear canvas
+            ctx2.fillStyle = '#000';
+            ctx2.fillRect(0, 0, canvas2.width, canvas2.height);
+
+            // Draw player (spaceship)
+            ctx2.fillStyle = '#3b82f6';
+            ctx2.fillRect(player2.x, player2.y, player2.width, player2.height);
+            // Cockpit
+            ctx2.fillStyle = '#60a5fa';
+            ctx2.fillRect(player2.x + player2.width/2 - 5, player2.y - 5, 10, 5);
+
+            // Draw bullets
+            ctx2.fillStyle = '#fbbf24';
+            bullets2.forEach(bullet => {
+                ctx2.fillRect(bullet.x, bullet.y, bullet.width, bullet.height);
+            });
+
+            // Draw enemies
+            enemies2.forEach(enemy => {
+                if (!enemy.alive) return;
+                
+                ctx2.fillStyle = '#ef4444';
+                ctx2.fillRect(enemy.x, enemy.y, enemy.width, enemy.height);
+                // Enemy eyes
+                ctx2.fillStyle = '#fff';
+                ctx2.fillRect(enemy.x + 8, enemy.y + 5, 4, 4);
+                ctx2.fillRect(enemy.x + enemy.width - 12, enemy.y + 5, 4, 4);
+            });
+
+            // Draw heart
+            if (heart2) {
+                drawHeart2(heart2.x, heart2.y);
+            }
+        }
+
+        function drawHeart2(x, y) {
+            ctx2.fillStyle = '#ec4899';
+            
+            // Simple pixel heart
+            const pixelSize = 4;
+            const pattern = [
+                [0,1,1,0,1,1,0],
+                [1,1,1,1,1,1,1],
+                [1,1,1,1,1,1,1],
+                [0,1,1,1,1,1,0],
+                [0,0,1,1,1,0,0],
+                [0,0,0,1,0,0,0]
+            ];
+
+            pattern.forEach((row, rowIndex) => {
+                row.forEach((pixel, colIndex) => {
+                    if (pixel === 1) {
+                        ctx2.fillRect(
+                            x + colIndex * pixelSize,
+                            y + rowIndex * pixelSize,
+                            pixelSize,
+                            pixelSize
+                        );
+                    }
+                });
+            });
+        }
+
+        function spawnHeart2() {
+            heart2 = {
+                x: Math.random() * (canvas2.width - 30),
+                y: 50,
+                width: 28,
+                height: 24
+            };
+        }
+
+        function shoot2() {
+            if (!isGame2Running) return;
+            
+            // Limit bullets on screen
+            if (bullets2.length < 3) {
+                bullets2.push({
+                    x: player2.x + player2.width / 2 - 2,
+                    y: player2.y,
+                    width: 4,
+                    height: 10
+                });
+            }
+        }
+
+        function movePlayer2(direction) {
+            if (!isGame2Running) return;
+            
+            if (direction === 'LEFT') {
+                player2.x = Math.max(0, player2.x - player2.speed);
+            } else if (direction === 'RIGHT') {
+                player2.x = Math.min(canvas2.width - player2.width, player2.x + player2.speed);
+            }
+        }
+
+        function checkCollision2(rect1, rect2) {
+            return rect1.x < rect2.x + rect2.width &&
+                   rect1.x + rect1.width > rect2.x &&
+                   rect1.y < rect2.y + rect2.height &&
+                   rect1.y + rect1.height > rect2.y;
+        }
+
+        function gameOver2() {
+            isGame2Running = false;
+            clearInterval(gameLoop2);
+            
+            ctx2.fillStyle = 'rgba(0, 0, 0, 0.8)';
+            ctx2.fillRect(0, 0, canvas2.width, canvas2.height);
+            
+            ctx2.fillStyle = '#ef4444';
+            ctx2.font = '20px "Press Start 2P"';
+            ctx2.textAlign = 'center';
+            ctx2.fillText('GAME OVER', canvas2.width / 2, canvas2.height / 2);
+            
+            setTimeout(() => {
+                initSpaceInvaders();
+            }, 2000);
+        }
+
+        function winGame2() {
+            isGame2Running = false;
+            clearInterval(gameLoop2);
+            
+            // Draw reward
+            drawRewardArt2();
+            
+            // Navigate to reward screen
+            setTimeout(() => {
+                navigateTo('level2Reward');
+            }, 1000);
+        }
+
+        function drawRewardArt2() {
+            const rewardCanvas = document.getElementById('rewardCanvas2');
+            const rewardCtx = rewardCanvas.getContext('2d');
+            
+            // Clear
+            rewardCtx.fillStyle = '#000';
+            rewardCtx.fillRect(0, 0, rewardCanvas.width, rewardCanvas.height);
+            
+            // Draw large engagement ring
+            const centerX = rewardCanvas.width / 2;
+            const centerY = rewardCanvas.height / 2;
+            
+            // Ring band
+            rewardCtx.fillStyle = '#fbbf24';
+            rewardCtx.fillRect(centerX - 40, centerY + 20, 80, 15);
+            rewardCtx.fillRect(centerX - 45, centerY + 15, 10, 20);
+            rewardCtx.fillRect(centerX + 35, centerY + 15, 10, 20);
+            
+            // Diamond
+            rewardCtx.fillStyle = '#60a5fa';
+            // Top triangle
+            rewardCtx.fillRect(centerX - 5, centerY - 20, 10, 5);
+            rewardCtx.fillRect(centerX - 10, centerY - 15, 20, 5);
+            rewardCtx.fillRect(centerX - 15, centerY - 10, 30, 5);
+            // Middle
+            rewardCtx.fillRect(centerX - 20, centerY - 5, 40, 10);
+            // Bottom triangle
+            rewardCtx.fillRect(centerX - 15, centerY + 5, 30, 5);
+            rewardCtx.fillRect(centerX - 10, centerY + 10, 20, 5);
+            rewardCtx.fillRect(centerX - 5, centerY + 15, 10, 5);
+            
+            // Sparkles
+            rewardCtx.fillStyle = '#fff';
+            const sparkles = [
+                {x: centerX - 60, y: centerY - 30},
+                {x: centerX + 60, y: centerY - 30},
+                {x: centerX - 70, y: centerY + 10},
+                {x: centerX + 70, y: centerY + 10}
+            ];
+            
+            sparkles.forEach(sparkle => {
+                rewardCtx.fillRect(sparkle.x, sparkle.y, 3, 3);
+                rewardCtx.fillRect(sparkle.x - 5, sparkle.y, 3, 3);
+                rewardCtx.fillRect(sparkle.x + 5, sparkle.y, 3, 3);
+                rewardCtx.fillRect(sparkle.x, sparkle.y - 5, 3, 3);
+                rewardCtx.fillRect(sparkle.x, sparkle.y + 5, 3, 3);
+            });
+        }
+
+        function stopGame2() {
+            isGame2Running = false;
+            if (gameLoop2) clearInterval(gameLoop2);
+        }
+
+        // ===== PAC-MAN GAME ENGINE =====
+        function setupCanvas3() {
+            canvas3 = document.getElementById('gameCanvas3');
+            ctx3 = canvas3.getContext('2d');
+        }
+
+        function initPacMan() {
+            // Create maze (0 = wall, 1 = path with chocolate, 2 = empty path)
+            maze3 = [
+                [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+                [0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0],
+                [0,1,0,0,1,0,0,1,1,0,0,1,0,0,1,0],
+                [0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0],
+                [0,1,0,1,0,0,1,0,0,1,0,0,1,0,1,0],
+                [0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0],
+                [0,1,0,0,1,0,1,0,0,1,0,1,0,0,1,0],
+                [0,1,1,1,1,1,1,2,2,1,1,1,1,1,1,0],
+                [0,1,1,1,1,1,1,2,2,1,1,1,1,1,1,0],
+                [0,1,0,0,1,0,1,0,0,1,0,1,0,0,1,0],
+                [0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0],
+                [0,1,0,1,0,0,1,0,0,1,0,0,1,0,1,0],
+                [0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0],
+                [0,1,0,0,1,0,0,1,1,0,0,1,0,0,1,0],
+                [0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0],
+                [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
+            ];
+
+            // Reset player
+            player3 = { 
+                x: 1, 
+                y: 1, 
+                direction: { x: 0, y: 0 }, 
+                nextDirection: { x: 0, y: 0 },
+                mouthOpen: true
+            };
+
+            // Count chocolates
+            chocolates3 = [];
+            for (let y = 0; y < GRID_SIZE3; y++) {
+                for (let x = 0; x < GRID_SIZE3; x++) {
+                    if (maze3[y][x] === 1) {
+                        chocolates3.push({ x, y, collected: false });
+                    }
+                }
+            }
+
+            // Create ghosts
+            ghosts3 = [
+                { x: 7, y: 7, color: '#ef4444', direction: { x: 1, y: 0 } },
+                { x: 8, y: 7, color: '#ec4899', direction: { x: -1, y: 0 } },
+                { x: 7, y: 8, color: '#3b82f6', direction: { x: 0, y: -1 } }
+            ];
+
+            score3 = 0;
+            chocolatesCollected3 = 0;
+            isGame3Running = true;
+
+            // Update UI
+            document.getElementById('gameScore3').textContent = score3;
+            document.getElementById('chocolatesCollected').textContent = chocolatesCollected3;
+
+            // Start game loop
+            if (gameLoop3) clearInterval(gameLoop3);
+            gameLoop3 = setInterval(updatePacMan, 200);
+        }
+
+        function updatePacMan() {
+            if (!isGame3Running) return;
+
+            // Try to change direction
+            if (canMove3(player3.x + player3.nextDirection.x, player3.y + player3.nextDirection.y)) {
+                player3.direction = { ...player3.nextDirection };
+            }
+
+            // Move player
+            if (canMove3(player3.x + player3.direction.x, player3.y + player3.direction.y)) {
+                player3.x += player3.direction.x;
+                player3.y += player3.direction.y;
+            }
+
+            // Toggle mouth animation
+            player3.mouthOpen = !player3.mouthOpen;
+
+            // Check chocolate collection
+            chocolates3.forEach(chocolate => {
+                if (!chocolate.collected && chocolate.x === player3.x && chocolate.y === player3.y) {
+                    chocolate.collected = true;
+                    chocolatesCollected3++;
+                    score3 += 10;
+                    document.getElementById('gameScore3').textContent = score3;
+                    document.getElementById('chocolatesCollected').textContent = chocolatesCollected3;
+
+                    // Check win condition
+                    if (chocolatesCollected3 >= 20) {
+                        winGame3();
+                        return;
+                    }
+                }
+            });
+
+            // Move ghosts
+            ghosts3.forEach(ghost => {
+                // Simple AI: try to move toward player
+                const possibleMoves = [
+                    { x: 1, y: 0 }, { x: -1, y: 0 },
+                    { x: 0, y: 1 }, { x: 0, y: -1 }
+                ];
+
+                // Filter valid moves
+                const validMoves = possibleMoves.filter(move => 
+                    canMove3(ghost.x + move.x, ghost.y + move.y)
+                );
+
+                if (validMoves.length > 0) {
+                    // Pick move that gets closer to player
+                    let bestMove = validMoves[0];
+                    let bestDist = Math.abs(ghost.x + bestMove.x - player3.x) + 
+                                   Math.abs(ghost.y + bestMove.y - player3.y);
+
+                    validMoves.forEach(move => {
+                        const dist = Math.abs(ghost.x + move.x - player3.x) + 
+                                    Math.abs(ghost.y + move.y - player3.y);
+                        if (dist < bestDist) {
+                            bestDist = dist;
+                            bestMove = move;
+                        }
+                    });
+
+                    ghost.x += bestMove.x;
+                    ghost.y += bestMove.y;
+                    ghost.direction = bestMove;
+                }
+            });
+
+            // Check ghost collision
+            ghosts3.forEach(ghost => {
+                if (ghost.x === player3.x && ghost.y === player3.y) {
+                    gameOver3();
+                }
+            });
+
+            // Render
+            drawPacMan();
+        }
+
+        function canMove3(x, y) {
+            if (x < 0 || x >= GRID_SIZE3 || y < 0 || y >= GRID_SIZE3) return false;
+            return maze3[y][x] !== 0;
+        }
+
+        function drawPacMan() {
+            // Clear canvas
+            ctx3.fillStyle = '#000';
+            ctx3.fillRect(0, 0, canvas3.width, canvas3.height);
+
+            // Draw maze
+            for (let y = 0; y < GRID_SIZE3; y++) {
+                for (let x = 0; x < GRID_SIZE3; x++) {
+                    if (maze3[y][x] === 0) {
+                        // Wall
+                        ctx3.fillStyle = '#1e40af';
+                        ctx3.fillRect(x * CELL_SIZE3, y * CELL_SIZE3, CELL_SIZE3, CELL_SIZE3);
+                    }
+                }
+            }
+
+            // Draw chocolates
+            ctx3.fillStyle = '#a16207';
+            chocolates3.forEach(chocolate => {
+                if (!chocolate.collected) {
+                    const centerX = chocolate.x * CELL_SIZE3 + CELL_SIZE3 / 2;
+                    const centerY = chocolate.y * CELL_SIZE3 + CELL_SIZE3 / 2;
+                    ctx3.fillRect(centerX - 3, centerY - 3, 6, 6);
+                }
+            });
+
+            // Draw player (Pac-Man)
+            const px = player3.x * CELL_SIZE3 + CELL_SIZE3 / 2;
+            const py = player3.y * CELL_SIZE3 + CELL_SIZE3 / 2;
+            const radius = CELL_SIZE3 / 2 - 2;
+
+            ctx3.fillStyle = '#fbbf24';
+            ctx3.beginPath();
+            
+            if (player3.mouthOpen) {
+                // Determine mouth angle based on direction
+                let startAngle = 0.25 * Math.PI;
+                let endAngle = 1.75 * Math.PI;
+                
+                if (player3.direction.x === 1) { // Right
+                    startAngle = 0.25 * Math.PI;
+                    endAngle = 1.75 * Math.PI;
+                } else if (player3.direction.x === -1) { // Left
+                    startAngle = 1.25 * Math.PI;
+                    endAngle = 0.75 * Math.PI;
+                } else if (player3.direction.y === -1) { // Up
+                    startAngle = 1.75 * Math.PI;
+                    endAngle = 1.25 * Math.PI;
+                } else if (player3.direction.y === 1) { // Down
+                    startAngle = 0.75 * Math.PI;
+                    endAngle = 0.25 * Math.PI;
+                }
+                
+                ctx3.arc(px, py, radius, startAngle, endAngle);
+                ctx3.lineTo(px, py);
+            } else {
+                ctx3.arc(px, py, radius, 0, 2 * Math.PI);
+            }
+            
+            ctx3.fill();
+
+            // Draw ghosts
+            ghosts3.forEach(ghost => {
+                const gx = ghost.x * CELL_SIZE3 + CELL_SIZE3 / 2;
+                const gy = ghost.y * CELL_SIZE3 + CELL_SIZE3 / 2;
+                
+                // Ghost body
+                ctx3.fillStyle = ghost.color;
+                ctx3.fillRect(gx - 8, gy - 8, 16, 16);
+                
+                // Ghost eyes
+                ctx3.fillStyle = '#fff';
+                ctx3.fillRect(gx - 6, gy - 4, 4, 4);
+                ctx3.fillRect(gx + 2, gy - 4, 4, 4);
+                
+                // Pupils
+                ctx3.fillStyle = '#000';
+                ctx3.fillRect(gx - 5, gy - 3, 2, 2);
+                ctx3.fillRect(gx + 3, gy - 3, 2, 2);
+            });
+        }
+
+        function gameOver3() {
+            isGame3Running = false;
+            clearInterval(gameLoop3);
+            
+            ctx3.fillStyle = 'rgba(0, 0, 0, 0.8)';
+            ctx3.fillRect(0, 0, canvas3.width, canvas3.height);
+            
+            ctx3.fillStyle = '#ef4444';
+            ctx3.font = '20px "Press Start 2P"';
+            ctx3.textAlign = 'center';
+            ctx3.fillText('GAME OVER', canvas3.width / 2, canvas3.height / 2);
+            
+            setTimeout(() => {
+                initPacMan();
+            }, 2000);
+        }
+
+        function winGame3() {
+            isGame3Running = false;
+            clearInterval(gameLoop3);
+            
+            // Draw reward
+            drawRewardArt3();
+            
+            // Navigate to reward screen
+            setTimeout(() => {
+                navigateTo('level3Reward');
+            }, 1000);
+        }
+
+        function drawRewardArt3() {
+            const rewardCanvas = document.getElementById('rewardCanvas3');
+            const rewardCtx = rewardCanvas.getContext('2d');
+            
+            // Clear
+            rewardCtx.fillStyle = '#000';
+            rewardCtx.fillRect(0, 0, rewardCanvas.width, rewardCanvas.height);
+            
+            // Draw chocolate box
+            const centerX = rewardCanvas.width / 2;
+            const centerY = rewardCanvas.height / 2;
+            
+            // Box
+            rewardCtx.fillStyle = '#ef4444';
+            rewardCtx.fillRect(centerX - 60, centerY - 40, 120, 80);
+            
+            // Ribbon horizontal
+            rewardCtx.fillStyle = '#fbbf24';
+            rewardCtx.fillRect(centerX - 60, centerY - 5, 120, 10);
+            
+            // Ribbon vertical
+            rewardCtx.fillRect(centerX - 5, centerY - 40, 10, 80);
+            
+            // Bow
+            rewardCtx.fillRect(centerX - 25, centerY - 50, 20, 15);
+            rewardCtx.fillRect(centerX + 5, centerY - 50, 20, 15);
+            rewardCtx.fillRect(centerX - 8, centerY - 55, 16, 10);
+            
+            // Chocolates inside (peeking out)
+            const chocolatePositions = [
+                { x: -40, y: 10 }, { x: -20, y: 10 }, { x: 0, y: 10 },
+                { x: 20, y: 10 }, { x: 40, y: 10 },
+                { x: -30, y: 25 }, { x: -10, y: 25 }, { x: 10, y: 25 }, { x: 30, y: 25 }
+            ];
+            
+            chocolatePositions.forEach(pos => {
+                rewardCtx.fillStyle = '#78350f';
+                rewardCtx.fillRect(centerX + pos.x - 6, centerY + pos.y - 6, 12, 12);
+                rewardCtx.fillStyle = '#a16207';
+                rewardCtx.fillRect(centerX + pos.x - 4, centerY + pos.y - 4, 8, 8);
+            });
+        }
+
+        function stopGame3() {
+            isGame3Running = false;
+            if (gameLoop3) clearInterval(gameLoop3);
+        }
+
+        // ===== DONKEY KONG GAME ENGINE =====
+        function setupCanvas4() {
+            canvas4 = document.getElementById('gameCanvas4');
+            ctx4 = canvas4.getContext('2d');
+        }
+
+        function initDonkeyKong() {
+            console.log('🎮 DONKEY KONG STARTING');
+            
+            // Reset player
+            player4 = { 
+                x: 20, 
+                y: 360, 
+                width: 16, 
+                height: 20, 
+                vx: 0, 
+                vy: 0, 
+                onGround: false, 
+                onLadder: false 
+            };
+
+            // Create platforms (y, x1, x2)
+            platforms4 = [
+                { y: 380, x1: 0, x2: 320 },      // Bottom
+                { y: 300, x1: 40, x2: 320 },     // Level 2
+                { y: 220, x1: 0, x2: 280 },      // Level 3
+                { y: 140, x1: 40, x2: 320 },     // Level 4
+                { y: 60, x1: 100, x2: 250 }      // Top (teddy platform)
+            ];
+
+            // Create ladders (x, y1, y2)
+            ladders4 = [
+                { x: 280, y1: 300, y2: 380 },   // Bottom to Level 2
+                { x: 60, y1: 220, y2: 300 },    // Level 2 to 3
+                { x: 260, y1: 140, y2: 220 },   // Level 3 to 4
+                { x: 150, y1: 60, y2: 140 }     // Level 4 to top
+            ];
+
+            // Teddy at top
+            teddy4 = { x: 175, y: 30, width: 20, height: 20 };
+
+            // Reset game state
+            barrels4 = [];
+            score4 = 0;
+            lives4 = 3;
+            barrelSpawnTimer4 = 0;
+            isGame4Running = true;
+
+            console.log('✅ Game state initialized. isGame4Running:', isGame4Running);
+
+            // Update UI
+            document.getElementById('gameScore4').textContent = score4;
+            document.getElementById('lives4').textContent = lives4;
+
+            // Start game loop
+            if (gameLoop4) clearInterval(gameLoop4);
+            gameLoop4 = setInterval(updateDonkeyKong, 30);
+            
+            console.log('✅ Game loop started');
+        }
+
+        function updateDonkeyKong() {
+            if (!isGame4Running) return;
+
+            // Spawn barrels
+            barrelSpawnTimer4++;
+            if (barrelSpawnTimer4 > 60) {
+                barrelSpawnTimer4 = 0;
+                barrels4.push({
+                    x: 300,
+                    y: 120,
+                    vx: -2,
+                    vy: 0,
+                    width: 12,
+                    height: 12
+                });
+            }
+
+            // Update barrels
+            barrels4.forEach((barrel, index) => {
+                barrel.x += barrel.vx;
+                barrel.vy += GRAVITY4;
+                barrel.y += barrel.vy;
+
+                // Check if barrel on platform
+                let onPlatform = false;
+                platforms4.forEach(platform => {
+                    if (barrel.y + barrel.height >= platform.y && 
+                        barrel.y + barrel.height <= platform.y + 10 &&
+                        barrel.x >= platform.x1 && 
+                        barrel.x <= platform.x2) {
+                        barrel.y = platform.y - barrel.height;
+                        barrel.vy = 0;
+                        onPlatform = true;
+                    }
+                });
+
+                // Remove barrels that fall off screen
+                if (barrel.y > canvas4.height) {
+                    barrels4.splice(index, 1);
+                }
+
+                // Check collision with player
+                if (checkCollision4(player4, barrel)) {
+                    lives4--;
+                    document.getElementById('lives4').textContent = lives4;
+                    
+                    if (lives4 <= 0) {
+                        gameOver4();
+                        return;
+                    }
+                    
+                    // Reset player position
+                    player4.x = 20;
+                    player4.y = 360;
+                    player4.vx = 0;
+                    player4.vy = 0;
+                    barrels4.splice(index, 1);
+                }
+            });
+
+            // Check if on ladder
+            player4.onLadder = false;
+            ladders4.forEach(ladder => {
+                if (Math.abs(player4.x + player4.width/2 - ladder.x) < 10 &&
+                    player4.y + player4.height >= ladder.y1 &&
+                    player4.y <= ladder.y2) {
+                    player4.onLadder = true;
+                }
+            });
+
+            // Apply gravity if not on ladder
+            if (!player4.onLadder) {
+                player4.vy += GRAVITY4;
+            } else {
+                // On ladder - apply friction to stop vertical movement
+                player4.vy *= 0.7;
+                if (Math.abs(player4.vy) < 0.1) {
+                    player4.vy = 0;
+                }
+            }
+
+            // Update player position
+            player4.x += player4.vx;
+            player4.y += player4.vy;
+
+            // Check if on platform
+            player4.onGround = false;
+            platforms4.forEach(platform => {
+                if (player4.y + player4.height >= platform.y && 
+                    player4.y + player4.height <= platform.y + 10 &&
+                    player4.x + player4.width >= platform.x1 && 
+                    player4.x <= platform.x2 &&
+                    player4.vy >= 0) {
+                    player4.y = platform.y - player4.height;
+                    player4.vy = 0;
+                    player4.onGround = true;
+                }
+            });
+
+            // Keep player in bounds
+            if (player4.x < 0) player4.x = 0;
+            if (player4.x + player4.width > canvas4.width) player4.x = canvas4.width - player4.width;
+
+            // Check if reached teddy
+            if (checkCollision4(player4, teddy4)) {
+                winGame4();
+                return;
+            }
+
+            // Increase score for climbing
+            if (player4.onLadder && player4.vy < 0) {
+                score4 += 1;
+                document.getElementById('gameScore4').textContent = score4;
+            }
+
+            // Render
+            drawDonkeyKong();
+        }
+
+        function drawDonkeyKong() {
+            // Clear canvas
+            ctx4.fillStyle = '#000';
+            ctx4.fillRect(0, 0, canvas4.width, canvas4.height);
+
+            // Draw platforms
+            ctx4.fillStyle = '#ef4444';
+            platforms4.forEach(platform => {
+                ctx4.fillRect(platform.x1, platform.y, platform.x2 - platform.x1, 5);
+            });
+
+            // Draw ladders
+            ctx4.fillStyle = '#fbbf24';
+            ladders4.forEach(ladder => {
+                const ladderWidth = 12;
+                // Rails
+                ctx4.fillRect(ladder.x - ladderWidth/2, ladder.y1, 3, ladder.y2 - ladder.y1);
+                ctx4.fillRect(ladder.x + ladderWidth/2 - 3, ladder.y1, 3, ladder.y2 - ladder.y1);
+                // Rungs
+                for (let y = ladder.y1; y < ladder.y2; y += 15) {
+                    ctx4.fillRect(ladder.x - ladderWidth/2, y, ladderWidth, 3);
+                }
+            });
+
+            // Draw teddy
+            drawTeddy4(teddy4.x, teddy4.y);
+
+            // Draw player
+            ctx4.fillStyle = '#3b82f6';
+            ctx4.fillRect(player4.x, player4.y, player4.width, player4.height);
+            // Head
+            ctx4.fillStyle = '#60a5fa';
+            ctx4.fillRect(player4.x + 4, player4.y - 6, 8, 8);
+
+            // Draw barrels
+            ctx4.fillStyle = '#a16207';
+            barrels4.forEach(barrel => {
+                ctx4.fillRect(barrel.x, barrel.y, barrel.width, barrel.height);
+                ctx4.fillStyle = '#78350f';
+                ctx4.fillRect(barrel.x + 2, barrel.y + 2, barrel.width - 4, barrel.height - 4);
+                ctx4.fillStyle = '#a16207';
+            });
+        }
+
+        function drawTeddy4(x, y) {
+            // Body
+            ctx4.fillStyle = '#a16207';
+            ctx4.fillRect(x + 5, y + 8, 10, 10);
+            
+            // Head
+            ctx4.fillRect(x + 6, y + 2, 8, 8);
+            
+            // Ears
+            ctx4.fillRect(x + 4, y, 4, 4);
+            ctx4.fillRect(x + 12, y, 4, 4);
+            
+            // Arms
+            ctx4.fillRect(x + 2, y + 10, 4, 6);
+            ctx4.fillRect(x + 14, y + 10, 4, 6);
+            
+            // Legs
+            ctx4.fillRect(x + 6, y + 18, 3, 4);
+            ctx4.fillRect(x + 11, y + 18, 3, 4);
+            
+            // Face
+            ctx4.fillStyle = '#000';
+            ctx4.fillRect(x + 8, y + 4, 1, 1);
+            ctx4.fillRect(x + 11, y + 4, 1, 1);
+            ctx4.fillRect(x + 9, y + 6, 2, 1);
+        }
+
+        function movePlayer4(direction) {
+            console.log('🕹️ movePlayer4 called:', direction, 'isGame4Running:', isGame4Running);
+            
+            if (!isGame4Running) return;
+
+            if (direction === 'LEFT') {
+                player4.vx = -MOVE_SPEED4;
+            } else if (direction === 'RIGHT') {
+                player4.vx = MOVE_SPEED4;
+            } else if (direction === 'UP') {
+                // Check if near any ladder
+                ladders4.forEach(ladder => {
+                    if (Math.abs(player4.x + player4.width/2 - ladder.x) < 25 &&
+                        player4.y + player4.height >= ladder.y1 - 10 &&
+                        player4.y <= ladder.y2 + 10) {
+                        player4.x = ladder.x - player4.width/2; // Snap to ladder
+                        player4.vy = -CLIMB_SPEED4;
+                        console.log('⬆️ Climbing up ladder at x:', ladder.x);
+                    }
+                });
+            } else if (direction === 'DOWN') {
+                // Check if near any ladder
+                ladders4.forEach(ladder => {
+                    if (Math.abs(player4.x + player4.width/2 - ladder.x) < 25 &&
+                        player4.y + player4.height >= ladder.y1 - 10 &&
+                        player4.y <= ladder.y2 + 10) {
+                        player4.x = ladder.x - player4.width/2; // Snap to ladder
+                        player4.vy = CLIMB_SPEED4;
+                        console.log('⬇️ Climbing down ladder at x:', ladder.x);
+                    }
+                });
+            } else if (direction === 'STOP') {
+                player4.vx = 0;
+            }
+        }
+
+        function checkCollision4(rect1, rect2) {
+            return rect1.x < rect2.x + rect2.width &&
+                   rect1.x + rect1.width > rect2.x &&
+                   rect1.y < rect2.y + rect2.height &&
+                   rect1.y + rect1.height > rect2.y;
+        }
+
+        function gameOver4() {
+            isGame4Running = false;
+            clearInterval(gameLoop4);
+            
+            ctx4.fillStyle = 'rgba(0, 0, 0, 0.8)';
+            ctx4.fillRect(0, 0, canvas4.width, canvas4.height);
+            
+            ctx4.fillStyle = '#ef4444';
+            ctx4.font = '20px "Press Start 2P"';
+            ctx4.textAlign = 'center';
+            ctx4.fillText('GAME OVER', canvas4.width / 2, canvas4.height / 2);
+            
+            setTimeout(() => {
+                initDonkeyKong();
+            }, 2000);
+        }
+
+        function winGame4() {
+            isGame4Running = false;
+            clearInterval(gameLoop4);
+            
+            // Draw reward
+            drawRewardArt4();
+            
+            // Navigate to reward screen
+            setTimeout(() => {
+                navigateTo('level4Reward');
+            }, 1000);
+        }
+
+        function drawRewardArt4() {
+            const rewardCanvas = document.getElementById('rewardCanvas4');
+            const rewardCtx = rewardCanvas.getContext('2d');
+            
+            // Clear
+            rewardCtx.fillStyle = '#000';
+            rewardCtx.fillRect(0, 0, rewardCanvas.width, rewardCanvas.height);
+            
+            // Draw large teddy bear
+            const centerX = rewardCanvas.width / 2;
+            const centerY = rewardCanvas.height / 2;
+            const scale = 4;
+            
+            // Body
+            rewardCtx.fillStyle = '#a16207';
+            rewardCtx.fillRect(centerX - 20, centerY, 40, 40);
+            
+            // Head
+            rewardCtx.fillRect(centerX - 16, centerY - 30, 32, 32);
+            
+            // Ears
+            rewardCtx.fillRect(centerX - 24, centerY - 36, 12, 12);
+            rewardCtx.fillRect(centerX + 12, centerY - 36, 12, 12);
+            
+            // Inner ears
+            rewardCtx.fillStyle = '#d97706';
+            rewardCtx.fillRect(centerX - 22, centerY - 34, 8, 8);
+            rewardCtx.fillRect(centerX + 14, centerY - 34, 8, 8);
+            
+            // Arms
+            rewardCtx.fillStyle = '#a16207';
+            rewardCtx.fillRect(centerX - 30, centerY + 5, 10, 25);
+            rewardCtx.fillRect(centerX + 20, centerY + 5, 10, 25);
+            
+            // Legs
+            rewardCtx.fillRect(centerX - 15, centerY + 40, 12, 20);
+            rewardCtx.fillRect(centerX + 3, centerY + 40, 12, 20);
+            
+            // Belly
+            rewardCtx.fillStyle = '#d97706';
+            rewardCtx.fillRect(centerX - 12, centerY + 8, 24, 24);
+            
+            // Face
+            rewardCtx.fillStyle = '#000';
+            // Eyes
+            rewardCtx.fillRect(centerX - 10, centerY - 18, 4, 4);
+            rewardCtx.fillRect(centerX + 6, centerY - 18, 4, 4);
+            // Nose
+            rewardCtx.fillRect(centerX - 2, centerY - 10, 4, 4);
+            // Mouth (smile)
+            rewardCtx.fillRect(centerX - 6, centerY - 6, 2, 2);
+            rewardCtx.fillRect(centerX - 4, centerY - 4, 2, 2);
+            rewardCtx.fillRect(centerX - 2, centerY - 3, 2, 2);
+            rewardCtx.fillRect(centerX, centerY - 3, 2, 2);
+            rewardCtx.fillRect(centerX + 2, centerY - 4, 2, 2);
+            rewardCtx.fillRect(centerX + 4, centerY - 6, 2, 2);
+            
+            // Heart on belly
+            rewardCtx.fillStyle = '#ef4444';
+            rewardCtx.fillRect(centerX - 6, centerY + 12, 4, 4);
+            rewardCtx.fillRect(centerX + 2, centerY + 12, 4, 4);
+            rewardCtx.fillRect(centerX - 8, centerY + 14, 16, 4);
+            rewardCtx.fillRect(centerX - 6, centerY + 18, 12, 4);
+            rewardCtx.fillRect(centerX - 4, centerY + 22, 8, 4);
+            rewardCtx.fillRect(centerX - 2, centerY + 26, 4, 2);
+        }
+
+        function stopGame4() {
+            isGame4Running = false;
+            if (gameLoop4) clearInterval(gameLoop4);
+        }
+
+        // ===== SIMON SAYS GAME ENGINE =====
+        function setupCanvas5() {
+            canvas5 = document.getElementById('gameCanvas5');
+            ctx5 = canvas5.getContext('2d');
+            
+            // Setup click handler
+            canvas5.addEventListener('click', handleCanvasClick5);
+        }
+
+        function initSimonSays() {
+            // Reset game state
+            sequence5 = [];
+            playerSequence5 = [];
+            round5 = 1;
+            isPlaying5 = false;
+            canClick5 = false;
+            isGame5Running = true;
+
+            // Define button positions (2x2 grid)
+            buttons5 = [
+                { color: colors5[0], x: 40, y: 40, width: 120, height: 120, active: false },   // RED
+                { color: colors5[1], x: 160, y: 40, width: 120, height: 120, active: false },  // BLUE
+                { color: colors5[2], x: 40, y: 160, width: 120, height: 120, active: false },  // GREEN
+                { color: colors5[3], x: 160, y: 160, width: 120, height: 120, active: false }  // YELLOW
+            ];
+
+            // Update UI
+            document.getElementById('round5').textContent = round5;
+            document.getElementById('target5').textContent = TARGET_ROUNDS5;
+            document.getElementById('statusText5').textContent = 'Watch the pattern...';
+
+            // Draw initial state
+            drawSimonSays();
+
+            // Start first round
+            setTimeout(() => {
+                nextRound5();
+            }, 1000);
+        }
+
+        function nextRound5() {
+            if (!isGame5Running) return;
+
+            playerSequence5 = [];
+            isPlaying5 = true;
+            canClick5 = false;
+            
+            document.getElementById('statusText5').textContent = 'Watch carefully...';
+            
+            // Add new color to sequence
+            const randomColor = Math.floor(Math.random() * 4);
+            sequence5.push(randomColor);
+            
+            // Play sequence
+            playSequence5();
+        }
+
+        function playSequence5() {
+            let index = 0;
+            
+            const interval = setInterval(() => {
+                if (index >= sequence5.length) {
+                    clearInterval(interval);
+                    canClick5 = true;
+                    isPlaying5 = false;
+                    document.getElementById('statusText5').textContent = 'Your turn! Click the pattern';
+                    return;
+                }
+                
+                // Light up button
+                const buttonIndex = sequence5[index];
+                buttons5[buttonIndex].active = true;
+                drawSimonSays();
+                
+                // Turn off after delay
+                setTimeout(() => {
+                    buttons5[buttonIndex].active = false;
+                    drawSimonSays();
+                }, 500); // Increased from 400ms to 500ms for better visibility
+                
+                index++;
+            }, 1000); // Increased from 800ms to 1000ms - slower pace
+        }
+
+        function handleCanvasClick5(event) {
+            if (!isGame5Running || !canClick5 || isPlaying5) return;
+            
+            const rect = canvas5.getBoundingClientRect();
+            const x = event.clientX - rect.left;
+            const y = event.clientY - rect.top;
+            
+            // Check which button was clicked
+            buttons5.forEach((button, index) => {
+                if (x >= button.x && x <= button.x + button.width &&
+                    y >= button.y && y <= button.y + button.height) {
+                    
+                    // Visual feedback
+                    button.active = true;
+                    drawSimonSays();
+                    setTimeout(() => {
+                        button.active = false;
+                        drawSimonSays();
+                    }, 200);
+                    
+                    // Check input
+                    playerSequence5.push(index);
+                    
+                    // Check if correct so far
+                    const currentIndex = playerSequence5.length - 1;
+                    if (playerSequence5[currentIndex] !== sequence5[currentIndex]) {
+                        gameOver5();
+                        return;
+                    }
+                    
+                    // Check if sequence complete
+                    if (playerSequence5.length === sequence5.length) {
+                        round5++;
+                        document.getElementById('round5').textContent = round5;
+                        
+                        // Check win condition
+                        if (round5 > TARGET_ROUNDS5) {
+                            winGame5();
+                            return;
+                        }
+                        
+                        canClick5 = false;
+                        document.getElementById('statusText5').textContent = 'Correct! Next round...';
+                        setTimeout(() => {
+                            nextRound5();
+                        }, 1500);
+                    }
+                }
+            });
+        }
+
+        function drawSimonSays() {
+            // Clear canvas
+            ctx5.fillStyle = '#000';
+            ctx5.fillRect(0, 0, canvas5.width, canvas5.height);
+            
+            // Draw buttons
+            buttons5.forEach(button => {
+                ctx5.fillStyle = button.active ? button.color.light : button.color.color;
+                ctx5.fillRect(button.x, button.y, button.width, button.height);
+                
+                // Border
+                ctx5.strokeStyle = '#000';
+                ctx5.lineWidth = 4;
+                ctx5.strokeRect(button.x, button.y, button.width, button.height);
+            });
+            
+            // Draw center dividers
+            ctx5.strokeStyle = '#000';
+            ctx5.lineWidth = 8;
+            ctx5.beginPath();
+            ctx5.moveTo(160, 0);
+            ctx5.lineTo(160, 320);
+            ctx5.stroke();
+            ctx5.beginPath();
+            ctx5.moveTo(0, 160);
+            ctx5.lineTo(320, 160);
+            ctx5.stroke();
+        }
+
+        function gameOver5() {
+            isGame5Running = false;
+            canClick5 = false;
+            
+            document.getElementById('statusText5').textContent = 'Wrong! Try again...';
+            
+            ctx5.fillStyle = 'rgba(0, 0, 0, 0.8)';
+            ctx5.fillRect(0, 0, canvas5.width, canvas5.height);
+            
+            ctx5.fillStyle = '#ef4444';
+            ctx5.font = '20px "Press Start 2P"';
+            ctx5.textAlign = 'center';
+            ctx5.fillText('GAME OVER', canvas5.width / 2, canvas5.height / 2);
+            
+            setTimeout(() => {
+                initSimonSays();
+            }, 2000);
+        }
+
+        function winGame5() {
+            isGame5Running = false;
+            canClick5 = false;
+            
+            document.getElementById('statusText5').textContent = 'Perfect memory!';
+            
+            // Draw reward
+            drawRewardArt5();
+            
+            // Navigate to reward screen
+            setTimeout(() => {
+                navigateTo('level5Reward');
+            }, 1000);
+        }
+
+        function drawRewardArt5() {
+            const rewardCanvas = document.getElementById('rewardCanvas5');
+            const rewardCtx = rewardCanvas.getContext('2d');
+            
+            // Clear
+            rewardCtx.fillStyle = '#000';
+            rewardCtx.fillRect(0, 0, rewardCanvas.width, rewardCanvas.height);
+            
+            // Draw two hands shaking (handshake)
+            const centerX = rewardCanvas.width / 2;
+            const centerY = rewardCanvas.height / 2;
+            
+            // Left hand (blue)
+            rewardCtx.fillStyle = '#3b82f6';
+            // Arm
+            rewardCtx.fillRect(20, centerY, 60, 20);
+            // Hand
+            rewardCtx.fillRect(70, centerY - 10, 30, 40);
+            // Fingers
+            rewardCtx.fillRect(95, centerY - 10, 8, 15);
+            rewardCtx.fillRect(95, centerY + 5, 8, 15);
+            rewardCtx.fillRect(95, centerY + 20, 8, 15);
+            
+            // Right hand (red)
+            rewardCtx.fillStyle = '#ef4444';
+            // Arm
+            rewardCtx.fillRect(120, centerY, 60, 20);
+            // Hand
+            rewardCtx.fillRect(100, centerY - 10, 30, 40);
+            // Fingers
+            rewardCtx.fillRect(97, centerY - 10, 8, 15);
+            rewardCtx.fillRect(97, centerY + 5, 8, 15);
+            rewardCtx.fillRect(97, centerY + 20, 8, 15);
+            
+            // Highlight/sparkle
+            rewardCtx.fillStyle = '#fbbf24';
+            rewardCtx.fillRect(centerX - 2, centerY - 30, 4, 10);
+            rewardCtx.fillRect(centerX - 2, centerY + 40, 4, 10);
+            rewardCtx.fillRect(centerX - 20, centerY + 8, 10, 4);
+            rewardCtx.fillRect(centerX + 10, centerY + 8, 10, 4);
+            
+            // Promise ring/sparkle at connection point
+            rewardCtx.fillStyle = '#fff';
+            rewardCtx.fillRect(centerX - 3, centerY + 5, 6, 6);
+            rewardCtx.fillRect(centerX - 1, centerY + 3, 2, 2);
+            rewardCtx.fillRect(centerX - 1, centerY + 11, 2, 2);
+            rewardCtx.fillRect(centerX - 5, centerY + 7, 2, 2);
+            rewardCtx.fillRect(centerX + 3, centerY + 7, 2, 2);
+        }
+
+        function stopGame5() {
+            isGame5Running = false;
+            canClick5 = false;
+        }
+
+        // ===== FLAPPY BIRD GAME ENGINE =====
+        function setupCanvas6() {
+            canvas6 = document.getElementById('gameCanvas6');
+            ctx6 = canvas6.getContext('2d');
+        }
+
+        function initFlappyBird() {
+            // Reset bird
+            bird6 = { x: 80, y: 200, width: 20, height: 20, vy: 0, gravity: 0.5, flapPower: -8 };
+            
+            // Reset game state
+            pipes6 = [];
+            score6 = 0;
+            gapsPassed6 = 0;
+            pipeSpawnTimer6 = 0;
+            isGame6Running = true;
+
+            // Update UI
+            document.getElementById('gameScore6').textContent = score6;
+            document.getElementById('gapsPassed6').textContent = gapsPassed6;
+
+            // Start game loop
+            if (gameLoop6) clearInterval(gameLoop6);
+            gameLoop6 = setInterval(updateFlappyBird, 30);
+        }
+
+        function updateFlappyBird() {
+            if (!isGame6Running) return;
+
+            // Apply gravity
+            bird6.vy += bird6.gravity;
+            bird6.y += bird6.vy;
+
+            // Check ceiling/floor collision
+            if (bird6.y < 0 || bird6.y + bird6.height > canvas6.height) {
+                gameOver6();
+                return;
+            }
+
+            // Spawn pipes
+            pipeSpawnTimer6++;
+            if (pipeSpawnTimer6 > 90) {
+                pipeSpawnTimer6 = 0;
+                const gapY = Math.random() * (canvas6.height - PIPE_GAP6 - 100) + 50;
+                pipes6.push({
+                    x: canvas6.width,
+                    gapY: gapY,
+                    passed: false
+                });
+            }
+
+            // Update pipes
+            pipes6.forEach((pipe, index) => {
+                pipe.x -= PIPE_SPEED6;
+
+                // Check if passed
+                if (!pipe.passed && bird6.x > pipe.x + PIPE_WIDTH6) {
+                    pipe.passed = true;
+                    gapsPassed6++;
+                    score6 += 10;
+                    document.getElementById('gameScore6').textContent = score6;
+                    document.getElementById('gapsPassed6').textContent = gapsPassed6;
+
+                    // Check win condition
+                    if (gapsPassed6 >= 5) {
+                        winGame6();
+                        return;
+                    }
+                }
+
+                // Check collision with pipes
+                if (bird6.x + bird6.width > pipe.x && bird6.x < pipe.x + PIPE_WIDTH6) {
+                    // Check if hit top or bottom pipe
+                    if (bird6.y < pipe.gapY || bird6.y + bird6.height > pipe.gapY + PIPE_GAP6) {
+                        gameOver6();
+                        return;
+                    }
+                }
+
+                // Remove off-screen pipes
+                if (pipe.x + PIPE_WIDTH6 < 0) {
+                    pipes6.splice(index, 1);
+                }
+            });
+
+            // Render
+            drawFlappyBird();
+        }
+
+        function drawFlappyBird() {
+            // Clear canvas
+            ctx6.fillStyle = '#000';
+            ctx6.fillRect(0, 0, canvas6.width, canvas6.height);
+
+            // Draw pipes
+            ctx6.fillStyle = '#22c55e';
+            pipes6.forEach(pipe => {
+                // Top pipe
+                ctx6.fillRect(pipe.x, 0, PIPE_WIDTH6, pipe.gapY);
+                // Bottom pipe
+                ctx6.fillRect(pipe.x, pipe.gapY + PIPE_GAP6, PIPE_WIDTH6, canvas6.height - pipe.gapY - PIPE_GAP6);
+                
+                // Pipe borders
+                ctx6.strokeStyle = '#166534';
+                ctx6.lineWidth = 2;
+                ctx6.strokeRect(pipe.x, 0, PIPE_WIDTH6, pipe.gapY);
+                ctx6.strokeRect(pipe.x, pipe.gapY + PIPE_GAP6, PIPE_WIDTH6, canvas6.height - pipe.gapY - PIPE_GAP6);
+            });
+
+            // Draw bird
+            ctx6.fillStyle = '#fbbf24';
+            ctx6.fillRect(bird6.x, bird6.y, bird6.width, bird6.height);
+            
+            // Bird eye
+            ctx6.fillStyle = '#000';
+            ctx6.fillRect(bird6.x + 14, bird6.y + 5, 3, 3);
+            
+            // Bird beak
+            ctx6.fillStyle = '#f97316';
+            ctx6.fillRect(bird6.x + bird6.width, bird6.y + 8, 4, 4);
+        }
+
+        function flap6() {
+            if (!isGame6Running) return;
+            bird6.vy = bird6.flapPower;
+        }
+
+        function gameOver6() {
+            isGame6Running = false;
+            clearInterval(gameLoop6);
+            
+            ctx6.fillStyle = 'rgba(0, 0, 0, 0.8)';
+            ctx6.fillRect(0, 0, canvas6.width, canvas6.height);
+            
+            ctx6.fillStyle = '#ef4444';
+            ctx6.font = '20px "Press Start 2P"';
+            ctx6.textAlign = 'center';
+            ctx6.fillText('GAME OVER', canvas6.width / 2, canvas6.height / 2);
+            
+            setTimeout(() => {
+                initFlappyBird();
+            }, 2000);
+        }
+
+        function winGame6() {
+            isGame6Running = false;
+            clearInterval(gameLoop6);
+            
+            // Draw reward
+            drawRewardArt6();
+            
+            // Navigate to reward screen
+            setTimeout(() => {
+                navigateTo('level6Reward');
+            }, 1000);
+        }
+
+        function drawRewardArt6() {
+            const rewardCanvas = document.getElementById('rewardCanvas6');
+            const rewardCtx = rewardCanvas.getContext('2d');
+            
+            // Clear
+            rewardCtx.fillStyle = '#000';
+            rewardCtx.fillRect(0, 0, rewardCanvas.width, rewardCanvas.height);
+            
+            // Draw two people hugging (simple pixel art)
+            const centerX = rewardCanvas.width / 2;
+            const centerY = rewardCanvas.height / 2;
+            
+            // Person 1 (left - blue)
+            rewardCtx.fillStyle = '#3b82f6';
+            // Head
+            rewardCtx.fillRect(centerX - 40, centerY - 30, 20, 20);
+            // Body
+            rewardCtx.fillRect(centerX - 40, centerY - 10, 20, 30);
+            // Arms (reaching right)
+            rewardCtx.fillRect(centerX - 40, centerY, 25, 8);
+            rewardCtx.fillRect(centerX - 40, centerY + 15, 25, 8);
+            
+            // Person 2 (right - red)
+            rewardCtx.fillStyle = '#ef4444';
+            // Head
+            rewardCtx.fillRect(centerX + 20, centerY - 30, 20, 20);
+            // Body
+            rewardCtx.fillRect(centerX + 20, centerY - 10, 20, 30);
+            // Arms (reaching left)
+            rewardCtx.fillRect(centerX + 15, centerY, 25, 8);
+            rewardCtx.fillRect(centerX + 15, centerY + 15, 25, 8);
+            
+            // Heart in the middle
+            rewardCtx.fillStyle = '#ec4899';
+            const heartX = centerX - 8;
+            const heartY = centerY;
+            rewardCtx.fillRect(heartX, heartY, 4, 4);
+            rewardCtx.fillRect(heartX + 12, heartY, 4, 4);
+            rewardCtx.fillRect(heartX - 2, heartY + 2, 20, 4);
+            rewardCtx.fillRect(heartX, heartY + 6, 16, 4);
+            rewardCtx.fillRect(heartX + 2, heartY + 10, 12, 4);
+            rewardCtx.fillRect(heartX + 4, heartY + 14, 8, 4);
+            rewardCtx.fillRect(heartX + 6, heartY + 18, 4, 2);
+        }
+
+        function stopGame6() {
+            isGame6Running = false;
+            if (gameLoop6) clearInterval(gameLoop6);
+        }
+
+        // ===== INPUT HANDLERS =====
+        function setupKeyboardControls() {
+            document.addEventListener('keydown', (e) => {
+                // Snake game controls (Level 1)
+                if (isGameRunning) {
+                    switch(e.key) {
+                        case 'ArrowUp':
+                        case 'w':
+                        case 'W':
+                            if (direction.y === 0) nextDirection = { x: 0, y: -1 };
+                            e.preventDefault();
+                            break;
+                        case 'ArrowDown':
+                        case 's':
+                        case 'S':
+                            if (direction.y === 0) nextDirection = { x: 0, y: 1 };
+                            e.preventDefault();
+                            break;
+                        case 'ArrowLeft':
+                        case 'a':
+                        case 'A':
+                            if (direction.x === 0) nextDirection = { x: -1, y: 0 };
+                            e.preventDefault();
+                            break;
+                        case 'ArrowRight':
+                        case 'd':
+                        case 'D':
+                            if (direction.x === 0) nextDirection = { x: 1, y: 0 };
+                            e.preventDefault();
+                            break;
+                    }
+                }
+
+                // Space Invaders controls (Level 2)
+                if (isGame2Running) {
+                    switch(e.key) {
+                        case 'ArrowLeft':
+                        case 'a':
+                        case 'A':
+                            movePlayer2('LEFT');
+                            e.preventDefault();
+                            break;
+                        case 'ArrowRight':
+                        case 'd':
+                        case 'D':
+                            movePlayer2('RIGHT');
+                            e.preventDefault();
+                            break;
+                        case ' ':
+                        case 'ArrowUp':
+                        case 'w':
+                        case 'W':
+                            shoot2();
+                            e.preventDefault();
+                            break;
+                    }
+                }
+
+                // Pac-Man controls (Level 3)
+                if (isGame3Running) {
+                    switch(e.key) {
+                        case 'ArrowUp':
+                        case 'w':
+                        case 'W':
+                            player3.nextDirection = { x: 0, y: -1 };
+                            e.preventDefault();
+                            break;
+                        case 'ArrowDown':
+                        case 's':
+                        case 'S':
+                            player3.nextDirection = { x: 0, y: 1 };
+                            e.preventDefault();
+                            break;
+                        case 'ArrowLeft':
+                        case 'a':
+                        case 'A':
+                            player3.nextDirection = { x: -1, y: 0 };
+                            e.preventDefault();
+                            break;
+                        case 'ArrowRight':
+                        case 'd':
+                        case 'D':
+                            player3.nextDirection = { x: 1, y: 0 };
+                            e.preventDefault();
+                            break;
+                    }
+                }
+
+                // Donkey Kong controls (Level 4)
+                if (isGame4Running) {
+                    switch(e.key) {
+                        case 'ArrowUp':
+                        case 'w':
+                        case 'W':
+                            movePlayer4('UP');
+                            e.preventDefault();
+                            break;
+                        case 'ArrowDown':
+                        case 's':
+                        case 'S':
+                            movePlayer4('DOWN');
+                            e.preventDefault();
+                            break;
+                        case 'ArrowLeft':
+                        case 'a':
+                        case 'A':
+                            movePlayer4('LEFT');
+                            e.preventDefault();
+                            break;
+                        case 'ArrowRight':
+                        case 'd':
+                        case 'D':
+                            movePlayer4('RIGHT');
+                            e.preventDefault();
+                            break;
+                    }
+                }
+
+                // Flappy Bird controls (Level 6)
+                if (isGame6Running) {
+                    if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
+                        flap6();
+                        e.preventDefault();
+                    }
+                }
+            });
+
+            document.addEventListener('keyup', (e) => {
+                // Donkey Kong - stop horizontal movement
+                if (isGame4Running) {
+                    if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A' ||
+                        e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+                        movePlayer4('STOP');
+                    }
+                }
+            });
+        }
+
+        function handleTouch(dir) {
+            if (!isGameRunning) return;
+            
+            switch(dir) {
+                case 'UP':
+                    if (direction.y === 0) nextDirection = { x: 0, y: -1 };
+                    break;
+                case 'DOWN':
+                    if (direction.y === 0) nextDirection = { x: 0, y: 1 };
+                    break;
+                case 'LEFT':
+                    if (direction.x === 0) nextDirection = { x: -1, y: 0 };
+                    break;
+                case 'RIGHT':
+                    if (direction.x === 0) nextDirection = { x: 1, y: 0 };
+                    break;
+            }
+        }
+
+        function handleTouch2(dir) {
+            if (!isGame2Running) return;
+            
+            switch(dir) {
+                case 'LEFT':
+                    movePlayer2('LEFT');
+                    break;
+                case 'RIGHT':
+                    movePlayer2('RIGHT');
+                    break;
+                case 'SHOOT':
+                    shoot2();
+                    break;
+            }
+        }
+
+        function handleTouch3(dir) {
+            if (!isGame3Running) return;
+            
+            switch(dir) {
+                case 'UP':
+                    player3.nextDirection = { x: 0, y: -1 };
+                    break;
+                case 'DOWN':
+                    player3.nextDirection = { x: 0, y: 1 };
+                    break;
+                case 'LEFT':
+                    player3.nextDirection = { x: -1, y: 0 };
+                    break;
+                case 'RIGHT':
+                    player3.nextDirection = { x: 1, y: 0 };
+                    break;
+            }
+        }
+
+        let touchInterval4 = null;
+
+        function handleTouch4(dir) {
+            if (!isGame4Running) return;
+            
+            // Clear any existing interval
+            if (touchInterval4) {
+                clearInterval(touchInterval4);
+            }
+            
+            // Immediate response
+            movePlayer4(dir);
+            
+            // Continue moving while pressed (for UP/DOWN climbing)
+            if (dir === 'UP' || dir === 'DOWN' || dir === 'LEFT' || dir === 'RIGHT') {
+                touchInterval4 = setInterval(() => {
+                    if (isGame4Running) {
+                        movePlayer4(dir);
+                    }
+                }, 50);
+            }
+        }
+
+        function releaseTouch() {
+            // Clear continuous movement interval for Level 4
+            if (touchInterval4) {
+                clearInterval(touchInterval4);
+                touchInterval4 = null;
+            }
+            
+            // Stop horizontal movement only for Donkey Kong
+            if (isGame4Running) {
+                movePlayer4('STOP');
+            }
+            
+            // Note: Other games (Snake, Space Invaders, Pac-Man) 
+            // don't need release handling - they work on press only
+        }
+
+        // Prevent default touch behaviors
+        document.addEventListener('touchmove', (e) => {
+            if (e.target.classList.contains('dpad-btn')) {
+                e.preventDefault();
+            }
+        }, { passive: false });
+    </script>
+</body>
+</html>
